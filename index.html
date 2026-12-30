@@ -90,7 +90,7 @@
   .slide .inner{width:100%;max-width:470px;display:flex;flex-direction:column;align-items:center}
   .slide .inner.left{align-items:stretch;text-align:left}
   /* 运动可爱小人（手绘 SVG + 循环小动画） */
-  .art{position:relative;width:196px;height:196px;flex:none;margin-bottom:6px}
+  .art{position:relative;width:208px;height:208px;flex:none;margin-bottom:2px}
   .art.small{width:128px;height:128px;margin-bottom:0}
   .art.sticker{position:absolute;left:14px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);
     width:86px;height:86px;margin:0;z-index:5;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(60,40,80,.16))}
@@ -98,57 +98,57 @@
   .art .spark{position:absolute;color:var(--c,var(--accent));font-size:20px;line-height:1;animation:twinkle 2.4s ease-in-out infinite;pointer-events:none}
   .art .spark.s1{right:0;top:22px}
   .art .spark.s2{left:2px;bottom:36px;font-size:13px;animation-delay:1.1s}
-  @keyframes twinkle{0%,100%{opacity:.4;transform:scale(.75) rotate(0deg)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
+  @keyframes twinkle{0%,100%{opacity:.35;transform:scale(.65) rotate(0deg)}50%{opacity:1;transform:scale(1.45) rotate(28deg)}}
   /* 只让当前页的小人动，省电不卡 */
   .slide .mascot-anim *,.slide .art .spark{animation-play-state:paused}
   .slide.active .mascot-anim *,.slide.active .art .spark{animation-play-state:running}
-  .m-bob{animation:mBob 1s ease-in-out infinite}
-  .m-bob-d{animation:mBob 1s ease-in-out -.5s infinite}
-  @keyframes mBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-  .m-runbob{animation:mRunBob .55s ease-in-out infinite;transform-box:view-box;transform-origin:100px 170px}
-  @keyframes mRunBob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(-5deg)}}
+  .m-bob{animation:mBob .85s ease-in-out infinite}
+  .m-bob-d{animation:mBob .85s ease-in-out -.42s infinite}
+  @keyframes mBob{0%,100%{transform:translateY(2px) scale(1.03,.96)}50%{transform:translateY(-13px) scale(.97,1.04)}}
+  .m-runbob{animation:mRunBob .48s ease-in-out infinite;transform-box:view-box;transform-origin:100px 172px}
+  @keyframes mRunBob{0%,100%{transform:translateY(2px) rotate(-8deg) scale(1.03,.95)}50%{transform:translateY(-15px) rotate(-6deg) scale(.97,1.05)}}
   .m-jump{animation:mJump 1.15s ease-in-out infinite;transform-box:view-box;transform-origin:100px 172px}
-  @keyframes mJump{0%,100%{transform:translateY(0) scale(1.04,.94)}35%{transform:translateY(-20px) scale(.97,1.04)}55%{transform:translateY(-23px) scale(1,1)}78%{transform:translateY(0) scale(1.05,.93)}}
-  .m-sway{animation:mSway 2.6s ease-in-out infinite;transform-box:view-box;transform-origin:100px 172px}
-  @keyframes mSway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+  @keyframes mJump{0%,100%{transform:translateY(3px) scale(1.09,.89)}32%{transform:translateY(-32px) scale(.94,1.08) rotate(-3deg)}52%{transform:translateY(-38px) scale(1,1) rotate(2deg)}76%{transform:translateY(2px) scale(1.10,.88)}}
+  .m-sway{animation:mSway 2s ease-in-out infinite;transform-box:view-box;transform-origin:100px 172px}
+  @keyframes mSway{0%,100%{transform:rotate(-5.5deg) translateY(1px)}50%{transform:rotate(5.5deg) translateY(-5px)}}
   .m-breathe{animation:mBreathe 2.8s ease-in-out infinite;transform-box:view-box;transform-origin:100px 160px}
-  @keyframes mBreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.045)}}
-  .m-wave{animation:mWave .8s ease-in-out infinite alternate;transform-box:view-box}
-  @keyframes mWave{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
-  .m-swing-a{animation:mSwing .8s ease-in-out infinite alternate;transform-box:view-box}
-  .m-swing-b{animation:mSwing .8s ease-in-out -.8s infinite alternate;transform-box:view-box}
-  @keyframes mSwing{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
-  .m-swing-fast-a{animation:mSwing .42s ease-in-out infinite alternate;transform-box:view-box}
-  .m-swing-fast-b{animation:mSwing .42s ease-in-out -.42s infinite alternate;transform-box:view-box}
+  @keyframes mBreathe{0%,100%{transform:scale(1,1) translateY(0)}50%{transform:scale(1.03,1.07) translateY(-3px)}}
+  .m-wave{animation:mWave .55s ease-in-out infinite alternate;transform-box:view-box}
+  @keyframes mWave{from{transform:rotate(-28deg)}to{transform:rotate(30deg)}}
+  .m-swing-a{animation:mSwing .62s ease-in-out infinite alternate;transform-box:view-box}
+  .m-swing-b{animation:mSwing .62s ease-in-out -.62s infinite alternate;transform-box:view-box}
+  @keyframes mSwing{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+  .m-swing-fast-a{animation:mSwing .34s ease-in-out infinite alternate;transform-box:view-box}
+  .m-swing-fast-b{animation:mSwing .34s ease-in-out -.34s infinite alternate;transform-box:view-box}
   .m-lift{animation:mLift 1.1s ease-in-out infinite}
-  @keyframes mLift{0%,100%{transform:translateY(5px)}45%,60%{transform:translateY(-11px)}}
+  @keyframes mLift{0%,100%{transform:translateY(9px) rotate(-2deg)}45%,60%{transform:translateY(-19px) rotate(2deg)}}
   .m-squat{animation:mSquat 1.1s ease-in-out infinite;transform-box:view-box;transform-origin:100px 172px}
-  @keyframes mSquat{0%,100%{transform:scale(1.03,.95)}45%,60%{transform:scale(.98,1.03)}}
+  @keyframes mSquat{0%,100%{transform:scale(1.08,.90) translateY(3px)}45%,60%{transform:scale(.95,1.07) translateY(-4px)}}
   .m-blink{animation:mBlink 3.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
   @keyframes mBlink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.08)}}
   .m-float1{animation:mFloat 2.2s ease-in-out infinite}
   .m-float2{animation:mFloat 2.2s ease-in-out -1.1s infinite}
-  @keyframes mFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  @keyframes mFloat{0%,100%{transform:translateY(2px) rotate(-4deg)}50%{transform:translateY(-15px) rotate(5deg)}}
   .m-zzz{animation:mZzz 2.7s ease-in-out infinite;opacity:0}
   .m-zzz.z2{animation-delay:.9s}.m-zzz.z3{animation-delay:1.8s}
   @keyframes mZzz{0%{transform:translate(0,6px);opacity:0}30%{opacity:1}100%{transform:translate(14px,-26px);opacity:0}}
   .m-confetti{animation:mConfetti 1.6s ease-in-out infinite}
   .m-confetti.c2{animation-delay:.5s}.m-confetti.c3{animation-delay:1s}
-  @keyframes mConfetti{0%,100%{transform:translateY(0) rotate(0deg);opacity:.95}50%{transform:translateY(12px) rotate(50deg);opacity:.55}}
+  @keyframes mConfetti{0%,100%{transform:translateY(-6px) rotate(0deg);opacity:1}50%{transform:translateY(20px) rotate(90deg);opacity:.5}}
   .m-sweat{animation:mSweat 1.1s ease-in infinite;opacity:0}
-  @keyframes mSweat{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(20px);opacity:0}}
+  @keyframes mSweat{0%{transform:translate(0,-4px) scale(.7);opacity:0}25%{opacity:1}100%{transform:translate(6px,30px) scale(1.15);opacity:0}}
   .m-dash{animation:mDash .55s ease-in-out infinite}
   .m-dash.d2{animation-delay:.18s}.m-dash.d3{animation-delay:.36s}
-  @keyframes mDash{0%,100%{transform:translateX(0);opacity:.25}50%{transform:translateX(-9px);opacity:.9}}
+  @keyframes mDash{0%,100%{transform:translateX(4px);opacity:.2}50%{transform:translateX(-16px);opacity:1}}
   .m-step-print{animation:mPrint 1.6s ease-in-out infinite}
   .m-step-print.p2{animation-delay:.8s}
   @keyframes mPrint{0%,100%{opacity:.15}50%{opacity:.75}}
   .m-spin-slow{animation:mSpin 9s linear infinite;transform-box:fill-box;transform-origin:center}
   @keyframes mSpin{to{transform:rotate(360deg)}}
   .m-pulse{animation:mPulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-  @keyframes mPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+  @keyframes mPulse{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.24) rotate(4deg)}}
   .m-flutter{animation:mFlutter .7s ease-in-out infinite alternate;transform-box:view-box}
-  @keyframes mFlutter{from{transform:rotate(-7deg)}to{transform:rotate(10deg)}}
+  @keyframes mFlutter{from{transform:rotate(-14deg)}to{transform:rotate(18deg)}}
   /* 年鉴文字 */
   .label{font-size:14.5px;font-weight:800;letter-spacing:5px;color:var(--c,var(--accent));margin:10px 0 12px;text-indent:5px}
   .slide h2{font-size:clamp(29px,7.6vw,38px);line-height:1.3;margin:0;font-weight:800;letter-spacing:.5px}
@@ -269,10 +269,10 @@
   /* 结尾小爱心 */
   .buddy-wrap{position:relative;display:inline-block}
   .buddy{border:none;background:none;padding:6px}
-  .buddy svg{display:block;width:156px;height:156px;overflow:visible}
+  .buddy svg{display:block;width:172px;height:172px;overflow:visible}
   .buddy.bounce svg{animation:bounce .65s cubic-bezier(.2,.9,.3,1.4)}
-  @keyframes bounce{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-26px) scale(.96,1.05) rotate(-4deg)}
-    55%{transform:translateY(0) scale(1.1,.88)}75%{transform:translateY(-10px) scale(.98,1.02) rotate(3deg)}100%{transform:translateY(0) scale(1,1)}}
+  @keyframes bounce{0%{transform:translateY(0) scale(1.08,.9)}30%{transform:translateY(-42px) scale(.93,1.09) rotate(-6deg)}
+    55%{transform:translateY(2px) scale(1.14,.84)}75%{transform:translateY(-18px) scale(.96,1.05) rotate(5deg)}100%{transform:translateY(0) scale(1,1)}}
   .burst-heart{position:absolute;left:50%;top:42%;pointer-events:none;color:var(--accent);line-height:1;animation:burst 1.05s ease-out forwards}
   @keyframes burst{0%{transform:translate(-50%,-50%) scale(.5);opacity:1}
     100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot));opacity:0}}
@@ -281,6 +281,83 @@
   .bubble b{color:var(--accent)}
   .tap-hint{font-size:13px;color:#b0b0bc;margin-top:12px;font-weight:600}
   .end-actions{display:flex;flex-direction:column;gap:11px;width:min(320px,100%);margin-top:24px}
+
+  /* 图表总结页 */
+  .slide.chart-slide{padding:92px 20px 80px}
+  .slide.chart-slide h2{font-size:clamp(25px,6.4vw,34px)}
+  .slide.chart-slide .label{margin:2px 0 8px}
+  .slide.chart-slide .art.sticker{width:66px;height:66px;left:10px}
+  .cs-grid{display:grid;grid-template-columns:1.22fr .78fr;gap:9px;width:100%;margin-top:12px;text-align:left}
+  .cs-panel{background:rgba(255,255,255,.94);border-radius:20px;padding:11px 12px 9px;min-width:0;
+    box-shadow:0 12px 28px rgba(99,91,219,.10)}
+  .cs-panel h3{font-size:13.5px;margin:0 0 8px;font-weight:800;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cs-panel h3 span{color:var(--muted);font-weight:600;font-size:11.5px}
+  .cs-donut-wrap{display:flex;flex-direction:column;align-items:center;gap:7px}
+  .cs-donut{width:68px;height:68px;flex:none}
+  .slide.active .cs-donut{animation:csIn .8s cubic-bezier(.2,.9,.3,1.25)}
+  @keyframes csIn{from{transform:rotate(-70deg) scale(.8);opacity:.4}to{transform:rotate(0) scale(1);opacity:1}}
+  .cs-donut circle{transition:opacity .25s}
+  .cs-donut.dim circle.seg{opacity:.18}
+  .cs-donut.dim circle.seg.on{opacity:1}
+  .cs-legend{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;min-width:0;width:100%}
+  .cs-legend button{display:flex;align-items:center;gap:4px;background:none;border:none;padding:2px 3px;
+    border-radius:8px;font-size:10.5px;color:#4a4a55;text-align:left;white-space:nowrap;overflow:hidden;min-width:0}
+  .cs-legend .nm{overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .cs-legend .pct{flex:none}
+  .cs-legend button.sel{background:var(--soft);font-weight:800;color:var(--ink)}
+  .cs-legend i{width:8px;height:8px;border-radius:3px;flex:none}
+  .cs-legend .pct{margin-left:auto;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+  .cs-bars{display:flex;align-items:flex-end;gap:3px;height:58px;border-bottom:1.5px solid #ececf2}
+  .cs-bars button{flex:1;height:100%;display:flex;align-items:flex-end;background:none;border:none;padding:0;min-width:0}
+  .cs-bars .b{width:100%;border-radius:5px 5px 2px 2px;min-height:4px;transform-origin:bottom}
+  .slide.active .cs-bars .b{animation:csGrow .65s cubic-bezier(.2,.9,.3,1.15) both}
+  @keyframes csGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  .cs-bars button.sel .b{box-shadow:0 0 0 2px #f43f5e}
+  .cs-months{display:flex;gap:3px;margin-top:4px}
+  .cs-months span{flex:1;text-align:center;font-size:9.5px;color:#a3a3ae;font-weight:600}
+  .cs-months span.sel{color:#f43f5e;font-weight:800}
+  .cs-read{font-size:12px;color:var(--muted);margin-top:7px;font-weight:700;min-height:16px;line-height:1.4}
+  .cs-read b{color:#f43f5e}
+  .cs-hbar{margin-bottom:6px}
+  .cs-hbar:last-child{margin-bottom:2px}
+  .cs-hbar .row{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:#4a4a55;font-weight:600;margin-bottom:3px}
+  .cs-hbar .row b{font-variant-numeric:tabular-nums}
+  .cs-track{height:10px;border-radius:99px;background:#f1f1f5;overflow:hidden}
+  .cs-fill{display:block;height:100%;border-radius:99px;transform-origin:left}
+  .slide.active .cs-fill{animation:csFill .8s cubic-bezier(.2,.9,.3,1.1) both}
+  @keyframes csFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .cs-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;width:100%}
+  .cs-chip{font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.9);
+    color:#55555f;box-shadow:0 6px 16px rgba(99,91,219,.08)}
+  .cs-chip b{color:var(--accent)}
+  .cs-chip.hot{background:var(--accent);color:#fff}
+  .cs-chip.hot b{color:#fff}
+  .cs-insight{margin-top:10px;font-size:13.5px;line-height:1.65;color:#4a4a55;max-width:450px;text-align:center}
+  .cs-insight b{color:var(--accent)}
+  .cs-empty{font-size:12.5px;color:var(--muted);line-height:1.7}
+  /* 黑金图表 */
+  .cs-dark .cs-panel{background:#171a20;border:1px solid #262b35;box-shadow:none;color:#f5f2ea}
+  .cs-dark .cs-panel h3 span{color:#8e93a3}
+  .cs-dark .cs-legend button{color:#c9cdd8}
+  .cs-dark .cs-legend button.sel{background:#2a2517;color:#f5f2ea}
+  .cs-dark .cs-bars{border-bottom-color:#262b35;height:84px}
+  .cs-dark .cs-months span{color:#8e93a3}
+  .cs-dark .cs-read{color:#8e93a3}
+  .cs-dark .cs-read b{color:#e3b866}
+  .cs-dark .cs-hbar .row{color:#c9cdd8}
+  .cs-dark .cs-track{background:#262b35}
+  .cs-dark .cs-chip{background:#171a20;border:1px solid #262b35;color:#c9cdd8;box-shadow:none}
+  .cs-dark .cs-chip b{color:#e3b866}
+  .cs-dark .cs-chip.hot{background:#e3b866;color:#191407}
+  .cs-dark .cs-chip.hot b{color:#191407}
+  .cs-dark .cs-insight{color:#a7adbc;max-width:none}
+  .cs-dark .cs-insight b{color:#e3b866}
+  .cs-dark .cs-donut{width:76px;height:76px}
+  @media (max-height:720px){
+    .cs-bars{height:54px}.cs-donut{width:64px;height:64px}
+    .cs-panel{padding:11px 11px 9px}.cs-insight{font-size:13.5px;margin-top:10px}
+    .slide.chart-slide{padding-top:88px}
+  }
   /* ---------- 黑金高级：深色卡片风 ---------- */
   .stage.bg-mode .deck{scroll-snap-type:y proximity}
   .slide.blackgold{
@@ -339,6 +416,73 @@
   .bg-head .bg-title{font-size:clamp(26px,7.2vw,34px)}
   .bg-head .bg-label{font-size:12.5px;letter-spacing:1.8px}
   .bg-heart.bounce{animation:bounce .65s cubic-bezier(.2,.9,.3,1.4)}
+
+  /* ---------- 入口页：选颜色 + 三步导出 + 导入 ---------- */
+  .stage.entry-mode .topbar,.stage.entry-mode .pager,.stage.entry-mode .deck{display:none}
+  .entry{
+    position:absolute;inset:0;z-index:45;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:linear-gradient(160deg,var(--side1),#fdfdff 52%,var(--side2));
+    padding:calc(env(safe-area-inset-top,0px) + 20px) 16px 118px;display:none;
+  }
+  .stage.entry-mode .entry{display:block}
+  .entry-inner{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+  .entry-card{background:rgba(255,255,255,.94);border:1.5px solid var(--line);border-radius:30px;
+    padding:24px 22px;box-shadow:0 16px 38px rgba(90,60,110,.10)}
+  .entry-hero{text-align:center;padding-top:20px}
+  .entry-label{font-size:13px;font-weight:800;letter-spacing:4px;color:var(--accent);text-indent:4px}
+  .entry-hero h1{font-size:clamp(30px,8vw,40px);line-height:1.25;margin:10px 0 6px;font-weight:900}
+  .entry-hero .sub{color:var(--muted);font-size:15px;line-height:1.8;margin:8px auto 0;max-width:440px}
+  .entry-hero .sub b{color:var(--accent)}
+  .entry-mascots{display:flex;align-items:flex-end;justify-content:center;gap:2px;margin-top:6px}
+  .entry-mascots .em{flex:none;filter:drop-shadow(0 10px 16px rgba(60,40,80,.16))}
+  .entry-mascots .em.main{width:148px;height:148px}
+  .entry-mascots .em.side{width:82px;height:82px;margin-bottom:8px}
+  .entry-mascots .em svg{width:100%;height:100%;overflow:visible}
+  .entry-card h2{font-size:21px;font-weight:900;margin:0 0 16px}
+  .entry-themes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .entry-theme{display:flex;align-items:center;gap:11px;border:2px solid var(--line);background:#fff;
+    border-radius:999px;padding:11px 16px;font-size:16px;font-weight:700;color:#3d3d47;text-align:left;min-height:56px}
+  .entry-theme i{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:inset 0 -4px 8px rgba(0,0,0,.14)}
+  .entry-theme[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);
+    box-shadow:0 0 0 2.5px var(--accent2)}
+  .entry-theme:active{transform:scale(.97)}
+  .entry-custom{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
+  .entry-custom .lab{font-size:16px;font-weight:700;color:#3d3d47}
+  .entry-custom .note{font-size:13.5px;color:var(--muted);flex:1;min-width:150px;line-height:1.6}
+  input.entry-color{width:76px;height:48px;border-radius:16px;border:2px solid var(--line);padding:5px;
+    background:#fff;cursor:pointer;flex:none;appearance:none;-webkit-appearance:none}
+  input.entry-color::-webkit-color-swatch-wrapper{padding:0}
+  input.entry-color::-webkit-color-swatch{border:none;border-radius:11px}
+  input.entry-color::-moz-color-swatch{border:none;border-radius:11px}
+  .entry .steps{margin-bottom:0}
+  .entry .steps li{font-size:15.5px}
+  .entry-note{color:var(--muted);font-size:13.5px;line-height:1.75;margin:16px 0 0}
+  .entry-note b{color:var(--accent)}
+  .entry-actions{
+    position:absolute;left:0;right:0;bottom:0;z-index:46;display:none;gap:11px;
+    padding:14px 16px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);
+    background:linear-gradient(180deg,rgba(255,253,253,0),rgba(255,253,253,.94) 38%);
+  }
+  .stage.entry-mode .entry-actions{display:flex}
+  .entry-actions .btn{flex:1.5;white-space:nowrap;padding-left:12px;padding-right:12px;font-size:15.5px}
+  .entry-actions .btn.ghost{flex:1;background:rgba(255,255,255,.92)}
+  /* 黑金主题入口页 */
+  .entry.dark{background:linear-gradient(160deg,#17181d,#0c0d10 55%,#262019);color:#f5f2ea}
+  .entry.dark .entry-card{background:#171a20;border-color:#262b35;box-shadow:none}
+  .entry.dark .entry-hero .sub,.entry.dark .entry-note,.entry.dark .entry-custom .note{color:#8e93a3}
+  .entry.dark .entry-theme{background:#101216;border-color:#262b35;color:#f5f2ea}
+  .entry.dark .entry-theme[aria-pressed="true"]{border-color:#e3b866;background:#2a2517;box-shadow:0 0 0 2.5px #8a6d2f}
+  .entry.dark .entry-custom .lab{color:#f5f2ea}
+  .entry.dark input.entry-color{background:#101216;border-color:#262b35}
+  .entry.dark ol.steps li{color:#c9cdd8}
+  .entry.dark ol.steps li::before{background:#c9a24f;color:#191407}
+  .stage.entry-mode .entry-actions.dark{background:linear-gradient(180deg,rgba(12,13,16,0),rgba(12,13,16,.95) 38%)}
+  .stage.entry-mode .entry-actions.dark .btn.ghost{background:#171a20;color:#e3b866;border-color:#8a6d2f}
+  @media (max-width:380px){
+    .entry-theme{font-size:14.5px;padding:10px 12px;gap:8px}
+    .entry-mascots .em.main{width:126px;height:126px}
+    .entry-mascots .em.side{width:68px;height:68px}
+  }
   /* ---------- 导入弹层 ---------- */
   .sheet-mask{
     position:absolute;inset:0;z-index:50;background:rgba(35,22,40,.45);backdrop-filter:blur(3px);
@@ -395,7 +539,7 @@
     .bars{height:132px}
   }
   @media (prefers-reduced-motion:reduce){
-    .mascot-anim *,.art .spark,.swipe-hint,.bar-fill,.buddy.bounce svg,.bg-heart.bounce{animation:none!important}
+    .mascot-anim *,.art .spark,.swipe-hint,.bar-fill,.buddy.bounce svg,.bg-heart.bounce,.cs-donut,.cs-bars .b,.cs-fill{animation:none!important}
     .progress-line i,.bar-fill,.bg-bars .b{transition:none}
   }
 </style>
@@ -420,9 +564,12 @@
   <div class="year-menu" id="yearMenu" role="menu"></div>
 
   <div class="pager">
-    <span class="page-num" id="pageNum"><b>01</b> / 16</span>
+    <span class="page-num" id="pageNum"><b>01</b> / 17</span>
     <button class="next-btn" id="nextBtn" type="button" aria-label="下一页">⌄</button>
   </div>
+
+  <section class="entry" id="entry" aria-label="入口：选颜色并导入健康数据"></section>
+  <div class="entry-actions" id="entryActions"></div>
 
   <div class="sheet-mask" id="sheetMask" aria-hidden="true">
     <section class="sheet" role="dialog" aria-label="导入苹果健康数据">
@@ -509,6 +656,7 @@
         if (!t || t.id===currentTheme.id) return;
         applyTheme(t);
         render(currentSummary, true);
+        renderEntry();
       });
     });
     var cc = scope.querySelector(".custom-color");
@@ -521,7 +669,7 @@
       if (nameEl) nameEl.textContent = "自定义";
       scope.querySelectorAll("[data-theme]").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
     });
-    if (cc) cc.addEventListener("change", function(){ render(currentSummary, true); });
+    if (cc) cc.addEventListener("change", function(){ render(currentSummary, true); renderEntry(); });
   }
 
   /* ---------- 工具 ---------- */
@@ -1033,7 +1181,7 @@
     var monthAvgSteps = monthStepSum.map(function(v,i){ return monthStepDays[i]?v/monthStepDays[i]:0; });
     var seasonAvg = seasonSum.map(function(v,i){ return seasonDays[i]?v/seasonDays[i]:0; });
     // 睡眠：选记录夜晚最多的来源
-    var sleepAvg=0,sleepNights=0,shortNights=0,goodNights=0,longestNight=0,lateNights=0,after1Nights=0,latestSleep=null;
+    var sleepAvg=0,sleepNights=0,shortNights=0,goodNights=0,longestNight=0,lateNights=0,after1Nights=0,latestSleep=null,sleepBuckets=[0,0,0,0];
     Object.keys(A.sleepBySourceDay).forEach(function(src){
       var days=A.sleepBySourceDay[src];
       var keys=Object.keys(days).filter(function(d){ return days[d]>1&&days[d]<16; });
@@ -1042,6 +1190,8 @@
       sleepNights=vals.length;
       sleepAvg=vals.reduce(function(a,b){return a+b;},0)/vals.length;
       shortNights=vals.filter(function(h){return h<6;}).length;
+      sleepBuckets=[0,0,0,0];
+      vals.forEach(function(h){ sleepBuckets[h<6?0:h<7?1:h<8?2:3]++; });
       goodNights=vals.filter(function(h){return h>=7.5;}).length;
       longestNight=Math.max.apply(null,vals);
       var starts=(A.sleepStartBySourceDay||{})[src]||{};
@@ -1093,7 +1243,7 @@
       weekdayAvg:wdDays?wdSum/wdDays:0, weekendAvg:weDays?weSum/weDays:0,
       goalStreak:streakOf(goalDays).len,
       sleepAvg:sleepAvg, sleepNights:sleepNights, shortNights:shortNights,
-      goodNights:goodNights, longestNight:longestNight, lateNights:lateNights,
+      goodNights:goodNights, longestNight:longestNight, lateNights:lateNights, sleepBuckets:sleepBuckets,
       after1Nights:after1Nights, latestSleep:latestSleep,
       rhr:A.rhrCount?A.rhrSum/A.rhrCount:0,
       hrv:A.hrvCount?A.hrvSum/A.hrvCount:0,
@@ -1127,7 +1277,7 @@
       steps:2186540, distKm:1578, flights:2604,
       bestDay:{date:"2026-09-20",steps:13873}, stepDays:365, days10k:54,
       avgSteps:2186540/365, weekdayAvg:5820, weekendAvg:6410, goalStreak:9,
-      sleepAvg:7.27, sleepNights:342, shortNights:42, goodNights:138,
+      sleepAvg:7.27, sleepNights:342, shortNights:42, goodNights:138, sleepBuckets:[42,96,128,76],
       longestNight:9.4, lateNights:108, after1Nights:36,
       latestSleep:{date:"2026-04-15",time:"00:40",norm:2440},
       rhr:62, hrv:49, bestMonth:2, worstMonth:0,
@@ -1189,7 +1339,8 @@
       lines.push("睡眠只差一点点：平均每晚 <b>"+s.sleepAvg.toFixed(1)+" 小时</b>。"+(s.year+1)+" 年提到 7.5 小时，恢复和线条都会更明显。");
     else if (s.sleepNights>0)
       lines.push("睡眠你照顾得不错，平均每晚 <b>"+s.sleepAvg.toFixed(1)+" 小时</b>。能把觉睡好、把身体照顾好的人，生活不会亏待她。");
-    lines.push("不用跟任何人比，也不用为没做到的事自责。你已经在认真生活了，这本身就值得被夸。剩下的路，慢慢走，一步一步来。");
+    if (s.workouts>0)lines.push("有时候你也会累、会想放弃、会怀疑自己。但你看，你还是走到了今天。<b>这份坚持，比任何数字都珍贵。</b>");
+    lines.push("不用跟任何人比，也不用为没做到的事自责。你已经在认真生活了，这本身就值得被夸。剩下的路，慢慢走，一步一步来，我陪你。");
     return lines;
   }
   function wishList(s){
@@ -1242,54 +1393,56 @@
   };
   function mHead(face,hairStyle,skin,hair,g2,g3){
     var eyes,mouth="";
-    if(face==="happy") eyes='<path d="M77 68 Q85 59 93 68M107 68 Q115 59 123 68" stroke="#33303a" stroke-width="4" fill="none" stroke-linecap="round"/>';
-    else if(face==="cool") eyes='<g><rect x="70" y="56" width="25" height="15" rx="7" fill="#2b2b33"/><rect x="105" y="56" width="25" height="15" rx="7" fill="#2b2b33"/><path d="M95 61 H105M70 60 L62 56M130 60 L138 56" stroke="#2b2b33" stroke-width="4" stroke-linecap="round"/><path d="M75 60 l7 7M110 60 l7 7" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".65"/></g>';
-    else eyes='<g class="m-blink"><circle cx="85" cy="65" r="4.6" fill="#33303a"/><circle cx="115" cy="65" r="4.6" fill="#33303a"/>'+
-      '<circle cx="86.6" cy="63.4" r="1.6" fill="#fff"/><circle cx="116.6" cy="63.4" r="1.6" fill="#fff"/></g>';
+    if(face==="happy") eyes='<path d="M72 70 Q82 58 92 70M108 70 Q118 58 128 70" stroke="#33303a" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    else if(face==="cool") eyes='<g><rect x="64" y="56" width="30" height="18" rx="9" fill="#2b2b33"/><rect x="106" y="56" width="30" height="18" rx="9" fill="#2b2b33"/><path d="M94 62 H106M64 61 L54 56M136 61 L146 56" stroke="#2b2b33" stroke-width="4.5" stroke-linecap="round"/><path d="M70 60 l8 8M112 60 l8 8" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".65"/></g>';
+    else eyes='<g class="m-blink"><circle cx="82" cy="66" r="6.8" fill="#33303a"/><circle cx="118" cy="66" r="6.8" fill="#33303a"/>'+
+      '<circle cx="84.4" cy="63.4" r="2.5" fill="#fff"/><circle cx="120.4" cy="63.4" r="2.5" fill="#fff"/>'+
+      '<circle cx="79.8" cy="69" r="1.3" fill="#fff" opacity=".85"/><circle cx="115.8" cy="69" r="1.3" fill="#fff" opacity=".85"/></g>';
     if(face==="effort"){
-      eyes+='<path d="M76 53 L93 58M124 53 L107 58" stroke="#33303a" stroke-width="3.6" stroke-linecap="round"/>';
-      mouth='<ellipse cx="100" cy="80" rx="6" ry="7.5" fill="#a44a3a"/><ellipse cx="100" cy="84" rx="4" ry="3" fill="#ff9eb5"/>';
+      eyes+='<path d="M71 51 L92 57M129 51 L108 57" stroke="#33303a" stroke-width="4.2" stroke-linecap="round"/>';
+      mouth='<ellipse cx="100" cy="82" rx="7" ry="8.5" fill="#a44a3a"/><ellipse cx="100" cy="86.5" rx="4.6" ry="3.4" fill="#ff9eb5"/>';
     } else if(face==="open"||face==="happy"){
-      mouth='<path d="M89 75 Q100 90 111 75 Q100 81 89 75Z" fill="#a44a3a"/><path d="M93 81 Q100 86 107 81 Q100 84 93 81Z" fill="#ff9eb5"/>';
+      mouth='<path d="M86 76 Q100 94 114 76 Q100 83 86 76Z" fill="#a44a3a"/><path d="M91 83 Q100 89 109 83 Q100 87 91 83Z" fill="#ff9eb5"/>';
     } else if(face==="cool"){
-      mouth='<path d="M91 79 Q102 85 110 77" stroke="#33303a" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
+      mouth='<path d="M89 81 Q102 88 112 79" stroke="#33303a" stroke-width="4.2" fill="none" stroke-linecap="round"/>';
     } else {
-      mouth='<path d="M91 76 Q100 84 109 76" stroke="#33303a" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
+      mouth='<path d="M88 77 Q100 87 112 77" stroke="#33303a" stroke-width="4.2" fill="none" stroke-linecap="round"/>';
     }
-    var hairTop='<path d="M61 66 C57 34 77 21 100 21 C123 21 143 34 139 66 C131 47 118 39 100 39 C82 39 69 47 61 66Z" fill="'+hair+'"/>';
+    var hairTop='<path d="M55 70 C50 30 74 15 100 15 C126 15 150 30 145 70 C137 46 120 36 100 36 C80 36 63 46 55 70Z" fill="'+hair+'"/>';
     var extra="",front="";
-    if(hairStyle==="bun") extra='<circle cx="100" cy="20" r="13" fill="'+hair+'"/><circle cx="100" cy="20" r="5" fill="'+g2+'"/>';
-    else if(hairStyle==="buns") extra='<circle cx="63" cy="33" r="12.5" fill="'+hair+'"/><circle cx="137" cy="33" r="12.5" fill="'+hair+'"/>'+
-      '<circle cx="63" cy="33" r="4.5" fill="'+g2+'"/><circle cx="137" cy="33" r="4.5" fill="'+g2+'"/>';
+    if(hairStyle==="bun") extra='<circle cx="100" cy="15" r="15" fill="'+hair+'"/><circle cx="100" cy="15" r="6" fill="'+g2+'"/>';
+    else if(hairStyle==="buns") extra='<circle cx="57" cy="30" r="14.5" fill="'+hair+'"/><circle cx="143" cy="30" r="14.5" fill="'+hair+'"/>'+
+      '<circle cx="57" cy="30" r="5.2" fill="'+g2+'"/><circle cx="143" cy="30" r="5.2" fill="'+g2+'"/>';
     else if(hairStyle==="cap"){
-      hairTop='<path d="M62 52 C64 30 82 20 100 20 C118 20 136 30 138 52Z" fill="'+g3+'"/>'+
-        '<ellipse cx="100" cy="52" rx="46" ry="8" fill="'+g2+'"/><circle cx="100" cy="21" r="5" fill="'+g2+'"/>';
+      hairTop='<path d="M56 52 C58 27 79 15 100 15 C121 15 142 27 144 52Z" fill="'+g3+'"/>'+
+        '<ellipse cx="100" cy="52" rx="53" ry="9" fill="'+g2+'"/><circle cx="100" cy="16" r="6" fill="'+g2+'"/>';
     } else if(hairStyle==="band"){
-      front='<path d="M62 48 Q100 31 138 48 L138 59 Q100 42 62 59Z" fill="'+g3+'"/>'+
-        '<g class="m-flutter" style="transform-origin:137px 52px"><path d="M137 50 q14 2 16 14 q-10 1 -16 -5Z" fill="'+g2+'"/></g>';
+      front='<path d="M56 47 Q100 28 144 47 L144 59 Q100 40 56 59Z" fill="'+g3+'"/>'+
+        '<g class="m-flutter" style="transform-origin:143px 51px"><path d="M143 49 q16 2 18 16 q-11 1 -18 -6Z" fill="'+g2+'"/></g>';
     } else if(hairStyle==="crown"){
       front='<g class="m-float1"><path d="M76 30 L84 8 L96 24 L100 4 L104 24 L116 8 L124 30Z" fill="#ffbe3c" stroke="#e08a00" stroke-width="2.5" stroke-linejoin="round"/>'+
         '<circle cx="84" cy="7" r="4" fill="#ffbe3c"/><circle cx="100" cy="3" r="4.5" fill="#ffbe3c"/><circle cx="116" cy="7" r="4" fill="#ffbe3c"/>'+
         '<circle cx="100" cy="22" r="4" fill="#f2789f"/></g>';
     }
-    return extra+'<circle cx="62" cy="66" r="8" fill="'+skin+'"/><circle cx="138" cy="66" r="8" fill="'+skin+'"/>'+
-      '<circle cx="100" cy="62" r="39" fill="'+skin+'"/>'+hairTop+front+
-      '<ellipse cx="73" cy="77" rx="7.5" ry="4.6" fill="#ff9eb5" opacity=".7"/>'+
-      '<ellipse cx="127" cy="77" rx="7.5" ry="4.6" fill="#ff9eb5" opacity=".7"/>'+eyes+mouth;
+    return extra+'<circle cx="55" cy="68" r="9.5" fill="'+skin+'"/><circle cx="145" cy="68" r="9.5" fill="'+skin+'"/>'+
+      '<circle cx="55" cy="68" r="4.5" fill="#ff9eb5" opacity=".55"/><circle cx="145" cy="68" r="4.5" fill="#ff9eb5" opacity=".55"/>'+
+      '<circle cx="100" cy="62" r="45" fill="'+skin+'"/>'+hairTop+front+
+      '<ellipse cx="67" cy="80" rx="10.5" ry="6.2" fill="#ff8fab" opacity=".8"/>'+
+      '<ellipse cx="133" cy="80" rx="10.5" ry="6.2" fill="#ff8fab" opacity=".8"/>'+eyes+mouth;
   }
   function mArm(side,pose,skin,g3){
-    var sx=side<0?74:126, X=function(x){return side<0?x:200-x;};
+    var sx=side<0?68:132, X=function(x){return side<0?x:200-x;};
     if(pose==="dumbbell"){
       var cx=X(46);
-      return '<g class="m-lift"><path d="M'+sx+' 106 L'+X(56)+' 116 L'+cx+' 92" stroke="'+skin+
-        '" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+
-        '<circle cx="'+sx+'" cy="105" r="10.5" fill="'+g3+'"/>'+
+      return '<g class="m-lift"><path d="M'+sx+' 106 L'+X(52)+' 118 L'+cx+' 92" stroke="'+skin+
+        '" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+
+        '<circle cx="'+sx+'" cy="105" r="12.5" fill="'+g3+'"/>'+
         '<rect x="'+(cx-19)+'" y="72" width="10" height="32" rx="4.5" fill="#3d3d47"/>'+
         '<rect x="'+(cx+9)+'" y="72" width="10" height="32" rx="4.5" fill="#3d3d47"/>'+
         '<path d="M'+(cx-14)+' 88 H'+(cx+14)+'" stroke="#55555f" stroke-width="6" stroke-linecap="round"/>'+
-        '<circle cx="'+cx+'" cy="89" r="7" fill="'+skin+'"/></g>';
+        '<circle cx="'+cx+'" cy="89" r="8.5" fill="'+skin+'"/></g>';
     }
-    var ends={down:[54,132],wave:[48,76],up:[48,74],open:[42,108],point:[46,88],hold:[87,134],trophy:[68,58],swing:[54,132],swingfast:[54,132]};
+    var ends={down:[48,134],wave:[42,72],up:[42,70],open:[36,108],point:[40,86],hold:[86,136],trophy:[66,56],swing:[48,134],swingfast:[48,134]};
     var e=ends[pose]||ends.down, hx=X(e[0]), hy=e[1];
     var cls="",style="";
     if(pose==="wave"){cls=' class="m-wave"';style=' style="transform-origin:'+sx+'px 106px"';}
@@ -1299,50 +1452,50 @@
       style=' style="transform-origin:'+sx+'px 106px"';
     }
     return '<g'+cls+style+'><path d="M'+sx+' 106 L'+hx+' '+hy+'" stroke="'+skin+
-      '" stroke-width="12" stroke-linecap="round"/><circle cx="'+sx+'" cy="105" r="10.5" fill="'+g3+'"/>'+
-      '<circle cx="'+hx+'" cy="'+hy+'" r="7.5" fill="'+skin+'"/></g>';
+      '" stroke-width="15" stroke-linecap="round"/><circle cx="'+sx+'" cy="105" r="12.5" fill="'+g3+'"/>'+
+      '<circle cx="'+hx+'" cy="'+hy+'" r="9" fill="'+skin+'"/></g>';
   }
   function mLegs(pose,g2,g3){
-    var shoe=function(x,y){return '<ellipse cx="'+x+'" cy="'+y+'" rx="13" ry="7" fill="#ffffff"/>'+
-      '<path d="M'+(x-12)+' '+(y+3)+' H'+(x+12)+'" stroke="'+g2+'" stroke-width="4" stroke-linecap="round"/>';};
+    var shoe=function(x,y){return '<ellipse cx="'+x+'" cy="'+y+'" rx="15.5" ry="8" fill="#ffffff"/>'+
+      '<path d="M'+(x-14)+' '+(y+3.5)+' H'+(x+14)+'" stroke="'+g2+'" stroke-width="4.5" stroke-linecap="round"/>';};
     if(pose==="jump")
       return '<path d="M90 140 L74 152 L86 164M110 140 L126 152 L114 164" stroke="'+g3+
-        '" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+shoe(86,168)+shoe(114,168);
+        '" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+shoe(86,168)+shoe(114,168);
     if(pose==="step")
-      return '<path d="M90 140 L86 166" stroke="'+g3+'" stroke-width="13" stroke-linecap="round"/>'+shoe(84,170)+
-        '<path d="M110 140 L128 140 L132 154" stroke="'+g3+'" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+shoe(134,158);
+      return '<path d="M90 140 L86 166" stroke="'+g3+'" stroke-width="16" stroke-linecap="round"/>'+shoe(84,170)+
+        '<path d="M110 140 L128 140 L132 154" stroke="'+g3+'" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+shoe(134,158);
     if(pose==="walk"||pose==="run"){
       var fast=pose==="run", c1=fast?"m-swing-fast-a":"m-swing-b", c2=fast?"m-swing-fast-b":"m-swing-a";
       return '<g class="'+c1+'" style="transform-origin:90px 140px"><path d="M90 140 L82 166" stroke="'+g3+
-        '" stroke-width="13" stroke-linecap="round"/>'+shoe(80,170)+'</g>'+
+        '" stroke-width="16" stroke-linecap="round"/>'+shoe(80,170)+'</g>'+
         '<g class="'+c2+'" style="transform-origin:110px 140px"><path d="M110 140 L118 166" stroke="'+g3+
-        '" stroke-width="13" stroke-linecap="round"/>'+shoe(120,170)+'</g>';
+        '" stroke-width="16" stroke-linecap="round"/>'+shoe(120,170)+'</g>';
     }
-    return '<path d="M90 140 L86 166M110 140 L114 166" stroke="'+g3+'" stroke-width="13" stroke-linecap="round"/>'+
+    return '<path d="M90 140 L86 166M110 140 L114 166" stroke="'+g3+'" stroke-width="16" stroke-linecap="round"/>'+
       shoe(84,170)+shoe(116,170);
   }
   function mChar(o,g1,g2,g3,skin,hair){
     return '<g class="'+(o.anim||"m-bob")+'">'+(o.back||"")+mLegs(o.legs||"stand",g2,g3)+
       mArm(-1,o.armL||"down",skin,g3)+mArm(1,o.armR||"down",skin,g3)+
-      '<rect x="70" y="94" width="60" height="54" rx="25" fill="'+g2+'"/>'+
-      '<ellipse cx="100" cy="127" rx="18" ry="14" fill="#ffffff" opacity=".85"/>'+
-      '<circle cx="100" cy="107" r="6" fill="'+g1+'"/>'+(o.front||"")+
+      '<rect x="61" y="93" width="78" height="57" rx="29" fill="'+g2+'"/>'+
+      '<ellipse cx="100" cy="128" rx="25" ry="17" fill="#ffffff" opacity=".9"/>'+
+      '<circle cx="100" cy="106" r="6.5" fill="'+g1+'"/>'+(o.front||"")+
       mHead(o.face||"smile",o.hair||"bun",skin,hair,g2,g3)+'</g>';
   }
   function mascotSvg(kind,g1,g2,g3){
     var look=MASCOT_LOOK[kind]||MASCOT_LOOK.wave, skin=look[0], hair=look[1], inner="";
-    var shadow='<ellipse cx="100" cy="181" rx="44" ry="8" fill="rgba(60,40,80,.14)"/>';
+    var shadow='<ellipse cx="100" cy="182" rx="52" ry="8.5" fill="rgba(60,40,80,.14)"/>';
     if(kind==="sleep"){
       inner='<ellipse cx="100" cy="168" rx="76" ry="9" fill="rgba(60,40,80,.18)"/>'+
         '<g class="m-float1"><path d="M168 22 a20 20 0 1 0 12 34 a16 16 0 1 1 -12 -34Z" fill="#ffd97a"/></g>'+
         '<rect x="22" y="116" width="62" height="40" rx="18" fill="#ffffff"/><rect x="22" y="116" width="62" height="40" rx="18" fill="'+g1+'" opacity=".45"/>'+
         '<g class="m-breathe"><rect x="66" y="110" width="112" height="50" rx="25" fill="'+g2+'"/>'+
         '<path d="M92 110 v50M122 110 v50M152 110 v50" stroke="'+g1+'" stroke-width="7" opacity=".55"/>'+
-        '<circle cx="58" cy="106" r="31" fill="'+skin+'"/>'+
+        '<circle cx="58" cy="104" r="36" fill="'+skin+'"/>'+
         '<path d="M30 92 C34 66 58 56 76 68 C60 66 48 74 44 88Z" fill="'+hair+'"/>'+
         '<path d="M34 84 C26 58 44 40 66 44 C50 50 44 64 48 78Z" fill="'+g3+'"/><circle cx="40" cy="48" r="8" fill="#ffffff"/>'+
         '<path d="M40 106 Q47 112 54 106M64 106 Q71 112 78 106" stroke="#33303a" stroke-width="3.6" fill="none" stroke-linecap="round"/>'+
-        '<ellipse cx="42" cy="116" rx="6.5" ry="4" fill="#ff9eb5" opacity=".75"/>'+
+        '<ellipse cx="40" cy="117" rx="8.5" ry="5" fill="#ff8fab" opacity=".8"/>'+
         '<path d="M54 120 Q59 124 64 120" stroke="#33303a" stroke-width="3" fill="none" stroke-linecap="round"/>'+
         '<path d="M84 128 q14 8 26 2" stroke="'+skin+'" stroke-width="11" fill="none" stroke-linecap="round"/></g>'+
         '<text class="m-zzz" x="112" y="86" font-size="21" font-weight="900" fill="'+g3+'">Z</text>'+
@@ -1390,7 +1543,7 @@
         '<path class="m-float1" d="M166 24 q20 4 16 24 q-20 -2 -16 -24Z" fill="#3cb98c"/><path class="m-float1" d="M168 26 q6 10 12 18" stroke="#2a8a66" stroke-width="3" fill="none"/>'+
         '<g class="m-float2" stroke="#7fd4f5" stroke-width="4" stroke-linecap="round"><path d="M170 118 v26M158 125 l24 12M182 125 l-24 12"/></g>'+
         '<g class="m-float2"><g fill="#ffb3c8"><circle cx="30" cy="122" r="8"/><circle cx="18" cy="134" r="8"/><circle cx="42" cy="134" r="8"/><circle cx="23" cy="146" r="8"/><circle cx="37" cy="146" r="8"/></g><circle cx="30" cy="134" r="7" fill="#ffbe3c"/></g>';
-      var scarf='<rect x="74" y="92" width="52" height="15" rx="7.5" fill="'+g3+'"/>'+
+      var scarf='<rect x="68" y="92" width="64" height="16" rx="8" fill="'+g3+'"/>'+
         '<g class="m-flutter" style="transform-origin:118px 104px"><rect x="110" y="102" width="15" height="34" rx="7" fill="'+g3+'"/>'+
         '<path d="M112 128 h11M112 134 h11" stroke="'+g1+'" stroke-width="3"/></g>';
       inner=shadow+props+mChar({anim:"m-bob",armR:"wave",face:"open",hair:"buns",front:scarf},g1,g2,g3,skin,hair);
@@ -1524,6 +1677,125 @@
     sel=null;draw();
   }
 
+
+  /* ---------- 图表总结：环形图 / 月趋势 / 睡眠分布 / 工作日周末 ---------- */
+  function chartSummaryHtml(s,dark){
+    var COLORS=dark?["#e3b866","#a7adbc","#c98f4e","#7d8aa5","#565e70"]
+                   :["#f2789f","#3cb98c","#ffb020","#7fb2f0","#c4a5f7"];
+    /* 训练构成环形图（前 4 类 + 其他，占比分母=全部训练） */
+    var donutHtml;
+    if (s.workouts>0&&s.types.length){
+      var parts=s.types.slice(0,4).map(function(t){return{name:t.name,count:t.count};});
+      var rest=s.types.slice(4).reduce(function(a,t){return a+t.count;},0);
+      if (rest>0)parts.push({name:"其他",count:rest});
+      var total=parts.reduce(function(a,t){return a+t.count;},0), R=34, C=2*Math.PI*R, off=0, segs="", legend="";
+      parts.forEach(function(t,i){
+        var len=t.count/total*C, gap=len>4?2:0;
+        segs+='<circle class="seg" data-seg="'+i+'" cx="50" cy="50" r="'+R+'" fill="none" stroke="'+COLORS[i%COLORS.length]+
+          '" stroke-width="17" stroke-dasharray="'+Math.max(0,len-gap).toFixed(1)+" "+C.toFixed(1)+
+          '" stroke-dashoffset="'+(-off).toFixed(1)+'" transform="rotate(-90 50 50)"/>';
+        off+=len;
+        legend+='<button type="button" data-donut="'+i+'" aria-label="'+esc(t.name)+" "+t.count+' 次"><i style="background:'+
+          COLORS[i%COLORS.length]+'"></i><span class="nm">'+esc(t.name)+'</span><span class="pct">'+Math.round(t.count/total*100)+"%</span></button>";
+      });
+      donutHtml='<div class="cs-donut-wrap"><svg class="cs-donut" viewBox="0 0 100 100" role="img" aria-label="训练类型构成，共 '+total+' 次">'+
+        '<circle cx="50" cy="50" r="'+R+'" fill="none" stroke="'+(dark?"#262b35":"#f1f1f5")+'" stroke-width="17"/>'+segs+
+        '<text x="50" y="49" text-anchor="middle" font-size="19" font-weight="900" fill="'+(dark?"#f5f2ea":"#2b2b33")+'">'+fmt(total)+"</text>"+
+        '<text x="50" y="63" text-anchor="middle" font-size="9.5" fill="'+(dark?"#8e93a3":"#a3a3ae")+'">次训练</text></svg>'+
+        '<div class="cs-legend">'+legend+"</div></div>"+
+        '<p class="cs-read" data-donut-read>点一点图例，看看每种练了多少。</p>';
+    } else {
+      donutHtml='<p class="cs-empty">这一年还没有训练记录，动起来之后，这里会长出一张漂亮的环形图。</p>';
+    }
+    /* 每月训练趋势 */
+    var maxM=Math.max.apply(null,s.monthWorkouts.concat([1]));
+    var bars=s.monthWorkouts.map(function(c,i){
+      return '<button type="button" data-mini-month="'+i+'" data-val="'+c+'" aria-label="'+(i+1)+"月训练 "+c+' 次">'+
+        '<span class="b" style="height:'+Math.max(5,Math.round(c/maxM*100))+"%;background:"+
+        (i===s.bestMonth&&c>0?"linear-gradient(180deg,#fb7185,#f43f5e)":COLORS[i%2===0?1:3])+
+        ';animation-delay:'+(i*25)+'ms"></span></button>';
+    }).join("");
+    var months=s.monthWorkouts.map(function(c,i){return "<span>"+(i+1)+"</span>";}).join("");
+    /* 睡眠分布 */
+    var sleepHtml;
+    if (s.sleepNights>0&&s.sleepBuckets){
+      var labels=["不到 6 小时","6–7 小时","7–8 小时","8 小时以上"];
+      var sColors=dark?["#c96a5e","#c98f4e","#e3b866","#a7adbc"]:["#f43f5e","#ffb020","#8b7ff0","#3cb98c"];
+      var sMax=Math.max.apply(null,s.sleepBuckets.concat([1]));
+      sleepHtml=s.sleepBuckets.map(function(c,i){
+        return '<div class="cs-hbar"><div class="row"><span>'+labels[i]+"</span><b>"+c+" 晚 · "+
+          Math.round(c/s.sleepNights*100)+'%</b></div><div class="cs-track"><span class="cs-fill" style="width:'+
+          Math.round(c/sMax*100)+"%;background:"+sColors[i]+';animation-delay:'+(i*50)+'ms"></span></div></div>';
+      }).join("");
+    } else {
+      sleepHtml='<p class="cs-empty">睡眠记录还不多。戴着手表睡几晚，这里就会有你的睡眠分布啦。</p>';
+    }
+    /* 工作日 vs 周末 */
+    var cmpMax=Math.max(s.weekdayAvg,s.weekendAvg,1);
+    var diff=s.weekdayAvg>0?Math.round((s.weekendAvg-s.weekdayAvg)/s.weekdayAvg*100):0;
+    var cmpHtml=
+      '<div class="cs-hbar"><div class="row"><span>工作日日均</span><b>'+fmt(s.weekdayAvg)+' 步</b></div>'+
+      '<div class="cs-track"><span class="cs-fill" style="width:'+Math.round(s.weekdayAvg/cmpMax*100)+
+      '%;background:'+(dark?"#7d8aa5":"#7fb2f0")+'"></span></div></div>'+
+      '<div class="cs-hbar"><div class="row"><span>周末日均</span><b>'+fmt(s.weekendAvg)+' 步</b></div>'+
+      '<div class="cs-track"><span class="cs-fill" style="width:'+Math.round(s.weekendAvg/cmpMax*100)+
+      '%;background:'+(dark?"#e3b866":"#f2789f")+';animation-delay:120ms"></span></div></div>'+
+      '<p class="cs-read">'+(s.steps>0
+        ? (diff>2?"周末比工作日多走 <b>"+diff+"%</b>，放假的你更能逛。"
+          : diff<-2?"工作日比周末多走 <b>"+Math.abs(diff)+"%</b>，通勤也是锻炼。"
+          : "工作日和周末一样能走，节奏很稳。")
+        : "导入步数后，这里会对比工作日和周末。")+"</p>";
+    /* 时段偏好 */
+    var bucketNames=["清晨","午间","下午","夜晚"], peak=0;
+    (s.hourBuckets||[0,0,0,0]).forEach(function(c,i){if(c>(s.hourBuckets[peak]||0))peak=i;});
+    var chips=s.workouts>0?'<div class="cs-chips">'+bucketNames.map(function(n,i){
+      return '<span class="cs-chip'+(i===peak?" hot":"")+'">'+n+"练 <b>"+(s.hourBuckets[i]||0)+" 次</b></span>";
+    }).join("")+"</div>":"";
+    /* 一句话总结（数字全部来自上面四张图） */
+    var topPct=s.types.length&&s.workouts?Math.round(s.types[0].count/s.workouts*100):0;
+    var goodPct=s.sleepNights?Math.round((s.sleepBuckets[2]+s.sleepBuckets[3])/s.sleepNights*100):0;
+    var insight="一句话总结："+
+      (s.types.length?"你的本命是<b>"+esc(s.types[0].name)+"</b>（占 "+topPct+"%），":"")+
+      (s.workouts>0?"<b>"+(s.bestMonth+1)+" 月</b>是你最猛的一个月，":"")+
+      (s.sleepNights>0?"有 <b>"+goodPct+"%</b> 的夜晚睡够了 7 小时。":"这一年，你认真动过，也认真活过。")+
+      (s.sleepNights>0&&goodPct<50?"觉再多睡一点点，你会更发光。":"继续保持，你正在悄悄变强。");
+    return '<div class="cs-grid">'+
+      '<div class="cs-panel"><h3>训练构成</h3>'+donutHtml+"</div>"+
+      '<div class="cs-panel"><h3>每月训练</h3>'+
+        '<div class="cs-bars">'+bars+'</div><div class="cs-months">'+months+"</div>"+
+        '<p class="cs-read" data-mini-read><b>'+(s.bestMonth+1)+" 月</b>最猛，练了 "+s.monthWorkouts[s.bestMonth]+" 次。</p></div>"+
+      '<div class="cs-panel"><h3>睡眠分布 <span>· '+s.sleepNights+' 晚</span></h3>'+sleepHtml+"</div>"+
+      '<div class="cs-panel"><h3>工作日 vs 周末</h3>'+cmpHtml+"</div>"+
+      "</div>"+chips+'<p class="cs-insight">'+insight+"</p>";
+  }
+  function bindChartSummary(s){
+    deck.querySelectorAll("[data-donut]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var panel=b.closest(".cs-panel"), svg=panel.querySelector(".cs-donut");
+        var was=b.classList.contains("sel");
+        panel.querySelectorAll("[data-donut]").forEach(function(x){x.classList.remove("sel");});
+        svg.querySelectorAll(".seg").forEach(function(x){x.classList.remove("on");});
+        var read=panel.querySelector("[data-donut-read]");
+        if (was){ svg.classList.remove("dim"); if(read)read.textContent="点一点图例，看看每种练了多少。"; return; }
+        b.classList.add("sel"); svg.classList.add("dim");
+        var seg=svg.querySelector('[data-seg="'+b.dataset.donut+'"]');
+        if(seg)seg.classList.add("on");
+        if(read)read.innerHTML="<b>"+esc(b.getAttribute("aria-label"))+"</b>，是你的一块拼图。";
+      });
+    });
+    deck.querySelectorAll("[data-mini-month]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var panel=b.closest(".cs-panel"), i=+b.dataset.miniMonth, c=+b.dataset.val;
+        panel.querySelectorAll("[data-mini-month]").forEach(function(x){x.classList.remove("sel");});
+        b.classList.add("sel");
+        panel.querySelectorAll(".cs-months span").forEach(function(m,j){m.className=j===i?"sel":"";});
+        var read=panel.querySelector("[data-mini-read]");
+        if(read)read.innerHTML="<b>"+(i+1)+" 月</b>训练 "+c+" 次"+
+          (i===s.bestMonth?"，全年最猛，杀疯了。":c===0?"，那个月在好好休息，也很棒。":"，稳稳的幸福。");
+      });
+    });
+  }
+
   function candySlides(s,title,tags){
     var pages=[], nextYear=s.year+1;
     /* 01 封面 */
@@ -1532,7 +1804,7 @@
       '<div class="label">'+s.year+' · 身体年鉴</div>'+
       "<h2>这一年，<br>你把自己照顾得很好</h2>"+
       '<p class="cover-sub">'+(s.isDemo
-        ? "这是<b>示例预览</b>，先翻翻看。导入你的苹果健康数据，整本年鉴就换成你的故事。"
+        ? "这是<b>示例预览</b>，先翻翻看——小人会动，图表会说话。导入你的苹果健康数据，整本年鉴就换成你的故事。"
         : "这是你的真实数据，一页一页，慢慢看。这一年，<b>身体都记得</b>。")+"</p>"+
       '<div class="cover-actions">'+
         (s.isDemo?'<button type="button" class="btn" data-open-import>导入我的健康数据</button>'
@@ -1552,7 +1824,7 @@
         '<div class="big">'+countSpan(s.steps)+"<small>步</small></div>"+
         quips([
           "日均 "+fmt(s.avgSteps)+" 步，"+(s.avgSteps>=8000?"稳稳站在及格线以上。":s.avgSteps>=6000?"离自律只差一个闹钟的距离。":"每一步，都算数。"),
-          s.distKm>0?"走跑距离合计 "+fmt(s.distKm)+" 公里。":"",
+          s.distKm>0?"走跑距离合计 "+fmt(s.distKm)+" 公里，差不多绕着小区走了好几百圈。":"",
           prevLine
         ])
       }));
@@ -1564,7 +1836,7 @@
         '<div class="label">高光时刻</div><h2>'+dateCN(s.bestDay.date)+"，走得最多</h2>"+
         '<div class="big">'+countSpan(s.bestDay.steps)+"<small>步</small></div>"+
         quips([
-          "那一天的你像装了小马达，朋友圈步数榜一预定。",
+          "那一天的你像装了小马达，微信运动的封面应该是你。",
           s.days10k>0?"有 "+s.days10k+" 天，你走过了万步。":"",
           s.flights>0?"全年累计爬了 "+fmt(s.flights)+" 层楼。":""
         ])
@@ -1581,7 +1853,7 @@
         quips([
           "训练 "+fmt(s.workouts)+" 次，身体说：继续，别停。",
           "累计 "+Math.floor(s.workoutHours)+" 小时 "+Math.round(s.workoutMin%60)+" 分"+(top?"，最常做的是"+esc(top)+"。":"。"),
-          lw?dateCN(lw.date)+" 的"+esc(lw.type)+"最久，持续 "+fmt(lw.mins)+" 分钟。":""
+          lw?dateCN(lw.date)+" 的"+esc(lw.type)+"最久，持续 "+fmt(lw.mins)+" 分钟。":"汗没白流，肌肉和底气都在悄悄长大。"
         ])
       }));
     }
@@ -1596,6 +1868,7 @@
         quips([
           s.sleepNights+" 晚有记录，"+s.lateNights+" 晚在 23 点后入睡。",
           s.latestSleep?"最晚一次在 "+dateCN(s.latestSleep.date)+" 的 "+s.latestSleep.time+"。":"",
+          "梦里也在变强，醒来继续发光。",
           s.sleepAvg>=7.5?"睡得这么扎实，难怪状态好。":
           s.sleepAvg>=6.5?"差一点点就完美了，"+nextYear+" 年多睡一小会儿。":
           "觉睡得有点少。不是责备你，是心疼你。"
@@ -1612,6 +1885,7 @@
         quips([
           "工作日日均 "+fmt(s.weekdayAvg)+" 步，周末日均 "+fmt(s.weekendAvg)+" 步。",
           weekendWin?"周末的你更能逛，生活气息拉满。":"工作日的你自带运动量，通勤也算锻炼。",
+          "一个负责赚钱养家，一个负责貌美如花——说的都是你。",
           s.goalStreak>=3?"连续 "+s.goalStreak+" 天走过 6000 步，自律人设稳住了。":""
         ])
       }));
@@ -1626,7 +1900,7 @@
         quips([
           (bestMo+1)+" 月训练 "+s.monthWorkouts[bestMo]+" 次，那个月的你杀疯了。",
           s.longestWorkout?"最长一次是"+dateCN(s.longestWorkout.date)+" 的"+esc(s.longestWorkout.type)+"，"+fmt(s.longestWorkout.mins)+" 分钟。":"",
-          s.morning>0?s.morning+" 次训练在清晨完成，太阳都没你起得早。":""
+          s.morning>0?s.morning+" 次训练在清晨完成，太阳都没你起得早。":"到了那天身体就自动想动，闹钟都省了。"
         ])
       }));
     }
@@ -1640,7 +1914,7 @@
           '<div><div class="n">'+fmt(s.workouts)+"<small>次</small></div><div class=\"l\">完成运动</div></div>"+
           '<div><div class="n">'+s.streak+"<small>天</small></div><div class=\"l\">最大连续运动</div></div>"+
         "</div>"+calendarHtml(s)+
-        quips(["每一个绿点，都是你为自己留出的一天。"])
+        quips(["每一个绿点，都是你为自己留出的一天。空白的日子也不是偷懒，是在充电。"])
       }));
     }
     /* 09 本命项目 */
@@ -1657,7 +1931,7 @@
         '<div class="label">本命项目</div><h2>最常练的是「'+esc(s.types[0].name)+"」</h2>"+
         '<div class="rank">'+rank+"</div>"+
         (tags.length?'<div class="tags">'+tags.map(function(t){return '<span class="tag">'+esc(t)+"</span>";}).join("")+"</div>":"")+
-        quips(["找到自己喜欢、能坚持的项目，比什么都重要。"])
+        quips(["找到自己喜欢、能坚持的项目，比什么都重要。这就是你的本命，练它就对了。"])
       }));
     }
     /* 10 四季脚步 */
@@ -1688,7 +1962,13 @@
         monthlyChartHtml(s)
       }));
     }
-    /* 12 数字墙 */
+    /* 12 图表总结 */
+    pages.push(slide({cls:"chart-slide",color:"#635bdb",tint:"#eceaff",html:
+      art("chart","#c4b5fd","#8b7ff0","#5546c8","sticker")+
+      '<div class="label">图表总结</div><h2>一张图，看懂这一年</h2>'+
+      chartSummaryHtml(s,false)
+    }));
+    /* 13 数字墙 */
     pages.push(slide({color:"#635bdb",tint:"#eceaff",html:
       art("count","#ffd97a","#ffab2e","#8b7ff0",true)+
       '<div class="label">数字墙</div><h2>这一年，浓缩成几个数字</h2>'+
@@ -1698,14 +1978,14 @@
         '<div class="cell"><div class="n">'+(s.sleepNights>0?s.sleepAvg.toFixed(1):"—")+"<small> 小时</small></div><div class=\"l\">平均睡眠</div></div>"+
         '<div class="cell"><div class="n">'+fmt(s.distKm)+"<small> 公里</small></div><div class=\"l\">步行与跑步</div></div>"+
       "</div>"+
-      quips(["数字背后，是很多个你认真生活的瞬间。"])
+      quips(["数字背后，是很多个你认真生活的瞬间。截图保存，值得发个朋友圈。"])
     }));
     /* 13 年度称号 */
     pages.push(slide({color:"var(--accent)",tint:"#ffe9f1",html:
       art("crown",themeMascotColors()[0],themeMascotColors()[1],themeMascotColors()[2])+
       '<div class="label">年度称号</div><h2>手机悄悄给你颁的是</h2>'+
       '<div class="big" style="font-size:clamp(44px,12vw,68px)">「'+esc(title.name)+"」</div>"+
-      quips([title.reason])
+      quips([title.reason,"称号不重要，重要的是——你真的做到了。"])
     }));
     /* 14 年度总结 */
     pages.push(slide({color:"var(--accent)",tint:"#fff0f5",html:
@@ -1730,7 +2010,7 @@
         mascotSvg("jump",themeMascotColors()[0],themeMascotColors()[1],themeMascotColors()[2])+
         "</button></div></div>"+
       '<div><span class="bubble" id="buddyBubble">这一年你辛苦啦，<b>你真的很棒</b>。</span></div>'+
-      '<p class="tap-hint">点一点运动小人，它有话跟你说</p>'+
+      '<p class="tap-hint">点一点胖胖小人，它有一肚子鼓励话跟你说</p>'+
       '<div class="end-actions">'+
         '<button type="button" class="btn" data-save>保存报告图片</button>'+
         '<button type="button" class="btn ghost" data-open-import>'+(s.isDemo?"导入我的健康数据":"换一份数据重新生成")+"</button>"+
@@ -1829,7 +2109,16 @@
         (s.longestWorkout?"<br>最长一次："+dateCN(s.longestWorkout.date)+"，"+fmt(s.longestWorkout.mins)+
           " 分钟"+esc(s.longestWorkout.type)+"。":"")+"</div>"
     ));
-    /* 03 睡眠与心脏 + 年度总结 + 小目标 */
+    /* 03 图表总结 */
+    pages.push(bgSlide(
+      '<div class="bg-head"><div><div class="bg-label">CHARTS · 图表总结</div>'+
+      '<div class="bg-title">一张图，看懂这一年</div>'+
+      '<div class="bg-sub">训练构成、每月趋势、睡眠分布、工作日与周末</div></div>'+
+      bgMascot("chart")+"</div>"+
+      '<div class="bg-rule"></div>'+
+      '<div class="cs-dark">'+chartSummaryHtml(s,true)+"</div>"
+    ));
+    /* 04 睡眠与心脏 + 年度总结 + 小目标 */
     pages.push(bgSlide(
       '<div class="bg-head"><div><div class="bg-label">SLEEP &amp; HEART · 睡眠与心脏</div>'+
       '<div class="bg-title">'+(s.sleepAvg>0&&s.sleepAvg<7?"练得勤，也要睡够":"睡得好，也是一种自律")+"</div>"+
@@ -1896,7 +2185,15 @@
     "不用跟谁比，<b>你就是你</b>，特别好。",
     "今天也要<b>好好吃饭、好好睡觉</b>呀。",
     "坚持的你，<b>闪闪发光</b>。",
-    "新的一年，<b>我们一起慢慢变强</b>。"
+    "新的一年，<b>我们一起慢慢变强</b>。",
+    "今天的你，也<b>值得被夸一句</b>。",
+    "胖胖的小人陪你，<b>快乐也要圆滚滚</b>。",
+    "练的时候认真练，<b>吃的时候开心吃</b>。",
+    "状态不好就躺平，<b>明天又是新的一天</b>。",
+    "你的努力，<b>身体全都记得</b>。",
+    "慢慢来比较快，<b>你已经很快啦</b>。",
+    "愿你睡个好觉，<b>做个甜甜的梦</b>。",
+    "你不是一个人在坚持，<b>小人陪你一起蹦</b>。"
   ];
   var cheerIdx=0;
   function bindBuddy(){
@@ -1923,6 +2220,86 @@
     });
   }
 
+
+  /* ---------- 入口页：选颜色 + 三步导出，点进去/导入后才打开详细年鉴 ---------- */
+  var entryEl=document.getElementById("entry");
+  var entryActions=document.getElementById("entryActions");
+  function renderEntry(){
+    var keepScroll=entryEl.scrollTop;
+    var dark=currentTheme.id==="blackgold";
+    var order=["pink","blackgold","cream","pinkblue","mint","grape"];
+    var pills=order.map(function(id){
+      var t=THEMES.filter(function(x){return x.id===id;})[0];
+      return '<button type="button" class="entry-theme" data-entry-theme="'+t.id+
+        '" aria-pressed="'+(t.id===currentTheme.id)+'"><i style="background:'+t.dot+'"></i>'+t.name+"</button>";
+    }).join("");
+    var mc=themeMascotColors();
+    entryEl.className="entry"+(dark?" dark":"");
+    entryEl.innerHTML='<div class="entry-inner">'+
+      '<div class="entry-card entry-hero">'+
+        '<div class="entry-label">苹果健康 · 年度报告</div>'+
+        "<h1>你的身体年鉴</h1>"+
+        '<div class="entry-mascots" aria-hidden="true">'+
+          '<div class="em side">'+mascotSvg("run",mc[0],mc[1],mc[2])+"</div>"+
+          '<div class="em main">'+mascotSvg("jump",mc[0],mc[1],mc[2])+"</div>"+
+          '<div class="em side">'+mascotSvg("dumbbell",mc[0],mc[1],mc[2])+"</div>"+
+        "</div>"+
+        '<p class="sub">从 iPhone「健康」App 导出数据，导入这个页面，就能生成属于你的<b>年度运动报告</b>。'+
+        "文件只在你自己的手机浏览器里处理，<b>不上传、不收集</b>。</p>"+
+      "</div>"+
+      '<div class="entry-card"><h2>选个喜欢的颜色</h2>'+
+        '<div class="entry-themes">'+pills+"</div>"+
+        '<div class="entry-custom"><span class="lab">自定义颜色</span>'+
+          '<input type="color" class="entry-color" aria-label="自定义主题色" value="'+
+            (currentTheme.id==="custom"?currentTheme.accent:"#f2789f")+'">'+
+          '<span class="note">报告和保存的图片会一起变色</span></div>'+
+      "</div>"+
+      '<div class="entry-card"><h2>三步导出你的健康数据</h2>'+
+        '<ol class="steps">'+
+          "<li>打开 iPhone 自带的<b>「健康」App</b>，点右上角你的<b>头像</b>。</li>"+
+          "<li>滑到最下面，点<b>「导出所有健康数据」</b>，等它打包完成。</li>"+
+          "<li>选择<b>「存储到文件」</b>存好，然后回到这个页面，点下面导入那个文件（zip 或解压后的 export.xml 都可以）。</li>"+
+        "</ol>"+
+        '<p class="entry-note">网页没法直接读取 HealthKit，所以需要你手动导出一次。'+
+        "导出的是你自己的数据，全程在你手机上完成，<b>关掉页面就没了</b>。</p>"+
+      "</div>"+
+    "</div>";
+    entryActions.className="entry-actions"+(dark?" dark":"");
+    entryActions.innerHTML=
+      '<button type="button" class="btn" data-entry-import>导入我的健康数据</button>'+
+      '<button type="button" class="btn ghost" data-enter-demo>'+(isDemo?"先看示例年鉴":"打开我的年鉴")+"</button>";
+    entryEl.scrollTop=keepScroll;
+    entryEl.querySelectorAll("[data-entry-theme]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var t=THEMES.filter(function(x){return x.id===b.dataset.entryTheme;})[0];
+        if(!t||t.id===currentTheme.id)return;
+        applyTheme(t);
+        render(currentSummary,true);
+        renderEntry();
+      });
+    });
+    var cc=entryEl.querySelector(".entry-color");
+    if(cc){
+      cc.addEventListener("input",function(e){
+        var c=e.target.value;
+        applyTheme({id:"custom",name:"自定义",accent:c,accent2:mix(c,"#ffffff",.45),
+          soft:mix(c,"#ffffff",.86),line:mix(c,"#ffffff",.74),
+          side1:mix(c,"#ffffff",.82),side2:"#e3f0ff"});
+        entryEl.querySelectorAll("[data-entry-theme]").forEach(function(b){
+          b.setAttribute("aria-pressed","false");
+        });
+      });
+      cc.addEventListener("change",function(){ render(currentSummary,true); renderEntry(); });
+    }
+    entryActions.querySelector("[data-entry-import]").addEventListener("click",openSheet);
+    entryActions.querySelector("[data-enter-demo]").addEventListener("click",function(){
+      closeEntry();
+      requestAnimationFrame(function(){ goTo(pageIndex); });
+    });
+  }
+  function openEntry(){ stage.classList.add("entry-mode"); }
+  function closeEntry(){ stage.classList.remove("entry-mode"); }
+
   /* ---------- 渲染 + 翻页 ---------- */
   var pageIndex=0, pageCount=0;
   function render(s,keepPage){
@@ -1939,6 +2316,7 @@
       s.year+" 年身体年鉴"+(s.isDemo?" · 示例":"");
     bindThemeRow(deck);
     bindMonthlyChart(s);
+    bindChartSummary(s);
     bindBlackgold(s);
     bindBuddy();
     deck.querySelectorAll("[data-open-import]").forEach(function(b){
@@ -2029,6 +2407,7 @@
     });
     items.push({label:"示例预览",pressed:isDemo,action:function(){render(demoSummary());}});
     items.push({label:"导入我的健康数据…",pressed:false,action:openSheet});
+    items.push({label:"回到入口页（选颜色 / 重新导入）",pressed:false,action:openEntry});
     yearMenu.innerHTML="";
     items.forEach(function(it){
       var b=document.createElement("button");
@@ -2109,6 +2488,7 @@
       await new Promise(function(r){setTimeout(r,500);});
       endProgress();
       closeSheet();
+      closeEntry();
       render(summarize(def));
     }catch(err){
       endProgress();
@@ -2239,6 +2619,8 @@
   document.getElementById("dropIcon").innerHTML=
     mascotSvg("run","#ffc2d6","#f2789f","#8a4b6b");
   render(demoSummary());
+  renderEntry();
+  openEntry();
 })();
 </script>
 </body>
