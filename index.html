@@ -81,7 +81,8 @@
   .bar-fill{ height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,var(--accent2),var(--accent)); transition:width .2s ease; }
   .progress p{ font-size:13.5px; color:var(--muted); text-align:center; margin:8px 0 0; }
   .err{ display:none; margin-top:14px; background:#fff0f0; color:#b03050; border:1px solid #ffc9d4;
-    border-radius:16px; padding:13px 15px; font-size:14px; line-height:1.6; }
+    border-radius:16px; padding:13px 15px; font-size:14px; line-height:1.6;
+    white-space:pre-wrap; word-break:break-all; }
   .err.on{ display:block; }
   /* 隐私 */
   .privacy li{ font-size:14.5px; line-height:1.7; margin-bottom:8px; }
@@ -168,7 +169,7 @@
     <ol class="steps">
       <li>打开 iPhone 自带的<b>「健康」App</b>，点右上角你的<b>头像</b>。</li>
       <li>滑到最下面，点<b>「导出所有健康数据」</b>，等它打包完成。</li>
-      <li>选择<b>「存储到文件」</b>存好，然后回到这个页面，点下面导入那个文件（zip 或解压后的 export.xml 都可以）。</li>
+      <li>选择<b>「存储到文件」</b>存好，然后回到这个页面，点下面导入那个文件。导出的 zip 直接选就行，不用解压，文件名叫什么都没关系；解压后的 xml 也可以。</li>
     </ol>
     <p class="note">网页没法直接读取 HealthKit，所以需要你手动导出一次。导出的是你自己的数据，全程在你手机上完成。</p>
   </section>
@@ -177,9 +178,9 @@
     <label class="drop" for="fileInput">
       <div class="icon" aria-hidden="true">🌸</div>
       <p class="big">点这里导入健康数据</p>
-      <p class="small">支持导出的 zip 文件，或解压后的 export.xml<br>文件只在本机浏览器解析，绝不上传</p>
+      <p class="small">支持健康 App 导出的 zip（不用解压），或解压后的 xml<br>文件只在本机浏览器解析，绝不上传</p>
     </label>
-    <input type="file" id="fileInput" accept=".zip,.xml,application/zip,text/xml">
+    <input type="file" id="fileInput">
     <div class="progress" id="progress">
       <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
       <p id="progressText">正在读取…</p>
@@ -330,45 +331,153 @@
   }
   function endProgress(){ progress.className = "progress"; barFill.style.width = "0%"; }
 
-  /* ---------- zip 读取（本地解压 export.xml） ---------- */
-  function extractXmlFromZip(buf){
+  /* ---------- zip 读取（本地解压，自动找健康数据 xml） ----------
+     不写死路径：遍历包内所有条目，任意层级、任意文件夹名（含中文）都认。
+     优先 export.xml，其次名字带 export 的 xml，再其次最大的 xml；
+     逐个解开验内容，含 HealthData / Record / Workout 的才算数
+     （这样 export_cda.xml 这类临床文档会被自动跳过）。
+     包里套包（zip 里还有 zip）也会往里找一层。 */
+  function decodeZipName(bytes){
+    var name = new TextDecoder("utf-8").decode(bytes);
+    if (name.indexOf("\uFFFD") !== -1){
+      try { name = new TextDecoder("gbk").decode(bytes); } catch (e) { /* 保持 utf-8 结果 */ }
+    }
+    return name.replace(/\\/g, "/").replace(/^\.\//, "");
+  }
+  function listZipEntries(buf){
     var dv = new DataView(buf);
     var len = buf.byteLength, eocd = -1;
     for (var i = len - 22; i >= Math.max(0, len - 22 - 65536); i--){
       if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
     }
-    if (eocd < 0) throw new Error("这个 zip 文件读不出来，请确认是健康 App 导出的文件。");
+    if (eocd < 0) throw new Error("这个文件读不出来，不像是 zip。请确认选的是健康 App 导出的文件。");
     var count = dv.getUint16(eocd + 10, true);
     var cdOff = dv.getUint32(eocd + 16, true);
-    var dec = new TextDecoder("utf-8");
-    var target = null, p = cdOff;
-    for (var k = 0; k < count; k++){
+    // zip64：条目数/目录偏移超出普通字段时，从 zip64 记录里读
+    if ((count === 0xFFFF || cdOff === 0xFFFFFFFF) && eocd >= 20 &&
+        dv.getUint32(eocd - 20, true) === 0x07064b50){
+      var z64 = Number(dv.getBigUint64(eocd - 20 + 8, true));
+      if (z64 >= 0 && z64 + 56 <= len && dv.getUint32(z64, true) === 0x06064b50){
+        count = Number(dv.getBigUint64(z64 + 32, true));
+        cdOff = Number(dv.getBigUint64(z64 + 48, true));
+      }
+    }
+    var entries = [], p = cdOff;
+    for (var k = 0; k < count && p + 46 <= len; k++){
       if (dv.getUint32(p, true) !== 0x02014b50) break;
       var method = dv.getUint16(p + 10, true);
       var compSize = dv.getUint32(p + 20, true);
+      var uncompSize = dv.getUint32(p + 24, true);
       var nameLen = dv.getUint16(p + 28, true);
       var extraLen = dv.getUint16(p + 30, true);
       var commentLen = dv.getUint16(p + 32, true);
       var localOff = dv.getUint32(p + 42, true);
-      var name = dec.decode(new Uint8Array(buf, p + 46, nameLen));
-      if (/(^|\/)export\.xml$/i.test(name)) target = { method:method, compSize:compSize, localOff:localOff };
+      // zip64 扩展字段（0x0001）：被写满的字段按 原始大小/压缩大小/本地偏移 顺序补真值
+      if (uncompSize === 0xFFFFFFFF || compSize === 0xFFFFFFFF || localOff === 0xFFFFFFFF){
+        var ep = p + 46 + nameLen, eEnd = ep + extraLen;
+        while (ep + 4 <= eEnd){
+          var tagId = dv.getUint16(ep, true), tagSize = dv.getUint16(ep + 2, true);
+          if (tagId === 0x0001){
+            var q = ep + 4;
+            if (uncompSize === 0xFFFFFFFF){ uncompSize = Number(dv.getBigUint64(q, true)); q += 8; }
+            if (compSize === 0xFFFFFFFF){ compSize = Number(dv.getBigUint64(q, true)); q += 8; }
+            if (localOff === 0xFFFFFFFF){ localOff = Number(dv.getBigUint64(q, true)); }
+            break;
+          }
+          ep += 4 + tagSize;
+        }
+      }
+      entries.push({
+        name: decodeZipName(new Uint8Array(buf, p + 46, nameLen)),
+        method: method, compSize: compSize, uncompSize: uncompSize, localOff: localOff
+      });
       p += 46 + nameLen + extraLen + commentLen;
     }
-    if (!target) throw new Error("zip 里没找到 export.xml，请确认导出的是「所有健康数据」。");
-    var lp = target.localOff;
-    if (dv.getUint32(lp, true) !== 0x04034b50) throw new Error("zip 文件结构异常，换个文件再试。");
-    var lNameLen = dv.getUint16(lp + 26, true);
-    var lExtraLen = dv.getUint16(lp + 28, true);
-    var dataStart = lp + 30 + lNameLen + lExtraLen;
-    var comp = new Uint8Array(buf, dataStart, target.compSize);
-    if (target.method === 0) return Promise.resolve(new TextDecoder("utf-8").decode(comp));
-    if (target.method === 8){
+    return entries;
+  }
+  function readZipEntryBytes(buf, entry){
+    var dv = new DataView(buf);
+    var lp = entry.localOff;
+    if (lp + 30 > buf.byteLength || dv.getUint32(lp, true) !== 0x04034b50)
+      return Promise.reject(new Error("zip 文件结构异常，换个文件再试。"));
+    var dataStart = lp + 30 + dv.getUint16(lp + 26, true) + dv.getUint16(lp + 28, true);
+    var comp = new Uint8Array(buf, dataStart, entry.compSize);
+    if (entry.method === 0) return Promise.resolve(comp.slice());
+    if (entry.method === 8){
       if (typeof DecompressionStream === "undefined")
-        throw new Error("这个浏览器不支持直接解压。请先在「文件」App 里点开 zip 解压，再导入里面的 export.xml。");
+        return Promise.reject(new Error("这个浏览器不支持直接解压。请先在「文件」App 里点开 zip 解压，再导入里面的 xml 文件。"));
       var stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-      return new Response(stream).text();
+      return new Response(stream).arrayBuffer().then(function(ab){ return new Uint8Array(ab); });
     }
-    throw new Error("不支持的压缩格式，请先在「文件」App 里解压，再导入 export.xml。");
+    return Promise.reject(new Error("不支持的压缩格式，请先在「文件」App 里解压，再导入里面的 xml 文件。"));
+  }
+  function looksLikeHealthXml(text){
+    return text.indexOf("HealthData") !== -1 ||
+           text.indexOf("<Record") !== -1 ||
+           text.indexOf("<Workout") !== -1;
+  }
+  function zipEntryListText(entries){
+    var names = entries.map(function(e){ return e.name; }).filter(Boolean);
+    if (!names.length) return "（包里没有任何文件）";
+    var shown = names.slice(0, 30).join("\n· ");
+    return "· " + shown + (names.length > 30 ? "\n· …还有 " + (names.length - 30) + " 个文件" : "");
+  }
+  function extractXmlFromZip(buf, depth){
+    depth = depth || 0;
+    var entries;
+    try { entries = listZipEntries(buf); }
+    catch (err) { return Promise.reject(err); }
+    var files = entries.filter(function(e){
+      return e.name && e.name.slice(-1) !== "/" &&
+             e.name.indexOf("__MACOSX/") !== 0 &&
+             e.name.split("/").pop().indexOf("._") !== 0;
+    });
+    function baseName(e){ return e.name.split("/").pop().toLowerCase(); }
+    function score(e){
+      var b = baseName(e);
+      if (b === "export.xml") return 0;
+      if (b.indexOf("export") !== -1 && b.indexOf("cda") === -1) return 1;
+      if (b.indexOf("cda") !== -1) return 3;
+      return 2;
+    }
+    var xmls = files.filter(function(e){ return /\.xml$/i.test(e.name); })
+      .sort(function(a, b){ return score(a) - score(b) || b.uncompSize - a.uncompSize; })
+      .slice(0, 8);
+    var idx = 0;
+    function tryNext(){
+      if (idx >= xmls.length) return tryNestedZip();
+      var entry = xmls[idx++];
+      return readZipEntryBytes(buf, entry).then(function(bytes){
+        var text = new TextDecoder("utf-8").decode(bytes).replace(/^\uFEFF/, "");
+        if (looksLikeHealthXml(text)) return text;
+        return tryNext();
+      }, function(err){
+        // 单个条目解不开就试下一个；全都失败时把最后的错误抛出去
+        if (idx < xmls.length) return tryNext();
+        throw err;
+      });
+    }
+    function tryNestedZip(){
+      if (depth >= 2) return notFound();
+      var zips = files.filter(function(e){ return /\.zip$/i.test(e.name); })
+        .sort(function(a, b){ return b.uncompSize - a.uncompSize; });
+      if (!zips.length) return notFound();
+      var zi = 0;
+      function tryZip(){
+        if (zi >= zips.length) return notFound();
+        return readZipEntryBytes(buf, zips[zi++]).then(function(bytes){
+          return extractXmlFromZip(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), depth + 1);
+        }).catch(function(){ return tryZip(); });
+      }
+      return tryZip();
+    }
+    function notFound(){
+      throw new Error(
+        "这个 zip 里没找到健康数据。\n包里实际有这些文件：\n" + zipEntryListText(entries) +
+        "\n请确认导出的是健康 App 里的「导出所有健康数据」，" +
+        "或者先在「文件」App 里解压，再导入里面的 xml 文件。");
+    }
+    return tryNext();
   }
 
   /* ---------- 解析 ---------- */
@@ -610,13 +719,16 @@
     if (!file) return;
     hideErr();
     setProgress(3, "正在读取文件…");
-    var isZip = /\.zip$/i.test(file.name) || file.type === "application/zip";
-    var read = isZip
-      ? file.arrayBuffer().then(extractXmlFromZip)
-      : file.text();
+    // 不看文件名和类型，按文件头判断：PK 开头是 zip，否则当 xml 文本读
+    var read = file.arrayBuffer().then(function(buf){
+      var head = new Uint8Array(buf.slice(0, 4));
+      var isZip = head[0] === 0x50 && head[1] === 0x4B && (head[2] === 3 || head[2] === 5 || head[2] === 7);
+      if (isZip) return extractXmlFromZip(buf);
+      return new TextDecoder("utf-8").decode(new Uint8Array(buf)).replace(/^\uFEFF/, "");
+    });
     read.then(function(text){
-      if (!text || text.indexOf("HealthData") === -1 && text.indexOf("<Record") === -1 && text.indexOf("<Workout") === -1)
-        throw new Error("这个文件里没有健康数据。请导入健康 App 导出的 zip，或解压后的 export.xml。");
+      if (!text || !looksLikeHealthXml(text))
+        throw new Error("这个文件里没有健康数据（选的是「" + file.name + "」）。请导入健康 App「导出所有健康数据」得到的 zip，或解压后的 xml 文件。");
       setProgress(8, "正在本地解析你的健康数据…");
       parseXml(text, function(){
         endProgress();
