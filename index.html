@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>苹果健康年度报告</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --bg:#fff3f6; --bg-grad:none; --card:#ffffff; --ink:#5b3040; --muted:#b08190;
+    --accent:#f2789f; --accent2:#ffb3c8; --soft:#ffe3ec; --line:#ffd9e4;
+    --shadow:0 10px 30px rgba(242,120,159,.16);
+  }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg); background-image:var(--bg-grad); background-attachment:fixed;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    transition:background .35s ease,color .35s ease;
+  }
+  .wrap{ max-width:680px; margin:0 auto; padding:22px 16px 48px; }
+  .card{
+    background:var(--card); border-radius:26px; padding:22px 20px; margin:0 0 16px;
+    box-shadow:var(--shadow); border:1px solid var(--line);
+    transition:background .35s ease,border-color .35s ease;
+  }
+  h1{ font-size:30px; line-height:1.25; margin:6px 0 8px; letter-spacing:.5px; }
+  h2{ font-size:19px; margin:0 0 14px; }
+  .sub{ color:var(--muted); font-size:14.5px; line-height:1.65; margin:0; }
+  .heart{ color:var(--accent); }
+  .badge{
+    display:inline-block; background:var(--soft); color:var(--accent);
+    font-size:12.5px; font-weight:700; padding:5px 12px; border-radius:999px;
+  }
+  /* 主题选择 */
+  .themes{ display:flex; flex-wrap:wrap; gap:10px; margin-top:4px; }
+  .theme-btn{
+    display:flex; align-items:center; gap:8px; min-height:44px; padding:8px 14px 8px 10px;
+    border-radius:999px; border:2px solid var(--line); background:var(--card); color:var(--ink);
+    font-size:14px; font-weight:600; cursor:pointer; font-family:inherit;
+  }
+  .theme-btn .dot{ width:22px; height:22px; border-radius:50%; flex:none; border:1px solid rgba(0,0,0,.08); }
+  .theme-btn[aria-pressed="true"]{ border-color:var(--accent); box-shadow:0 0 0 3px var(--soft); }
+  .custom-row{ display:flex; align-items:center; gap:12px; margin-top:14px; flex-wrap:wrap; }
+  .custom-row label{ font-size:14px; font-weight:600; display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; }
+  input[type="color"]{
+    width:52px; height:44px; border:2px solid var(--line); border-radius:14px;
+    background:var(--card); padding:4px; cursor:pointer;
+  }
+  /* 步骤 */
+  ol.steps{ margin:0; padding:0; list-style:none; counter-reset:st; }
+  ol.steps li{
+    counter-increment:st; position:relative; padding:0 0 14px 44px;
+    font-size:15px; line-height:1.65;
+  }
+  ol.steps li:last-child{ padding-bottom:0; }
+  ol.steps li::before{
+    content:counter(st); position:absolute; left:0; top:1px;
+    width:30px; height:30px; border-radius:50%; background:var(--accent); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px;
+  }
+  ol.steps b{ color:var(--accent); }
+  .note{ font-size:13px; color:var(--muted); line-height:1.65; margin:12px 0 0; }
+  /* 导入 */
+  .drop{
+    border:2.5px dashed var(--accent2); border-radius:22px; background:var(--soft);
+    padding:30px 18px; text-align:center; cursor:pointer; display:block;
+    transition:background .3s ease,border-color .3s ease;
+  }
+  .drop:active{ transform:scale(.99); }
+  .drop .big{ font-size:18px; font-weight:800; margin:0 0 6px; }
+  .drop .small{ font-size:13.5px; color:var(--muted); margin:0; line-height:1.6; }
+  .drop .icon{ font-size:38px; line-height:1; margin-bottom:10px; }
+  input[type="file"]{ position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
+  .progress{ display:none; margin-top:16px; }
+  .progress.on{ display:block; }
+  .bar-track{ height:12px; border-radius:999px; background:var(--soft); overflow:hidden; }
+  .bar-fill{ height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,var(--accent2),var(--accent)); transition:width .2s ease; }
+  .progress p{ font-size:13.5px; color:var(--muted); text-align:center; margin:8px 0 0; }
+  .err{ display:none; margin-top:14px; background:#fff0f0; color:#b03050; border:1px solid #ffc9d4;
+    border-radius:16px; padding:13px 15px; font-size:14px; line-height:1.6; }
+  .err.on{ display:block; }
+  /* 隐私 */
+  .privacy li{ font-size:14.5px; line-height:1.7; margin-bottom:8px; }
+  .privacy{ margin:0; padding-left:20px; }
+  .privacy b{ color:var(--accent); }
+  /* 报告 */
+  #report{ display:none; }
+  #report.on{ display:block; }
+  .report-head{ text-align:center; padding:8px 0 2px; }
+  .report-head .year{ font-size:15px; font-weight:700; color:var(--accent); letter-spacing:3px; }
+  .report-head h2{ font-size:27px; margin:6px 0 4px; }
+  .year-pick{ display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:14px 0 2px; }
+  .year-pick button{
+    min-height:40px; padding:7px 18px; border-radius:999px; font-family:inherit;
+    border:2px solid var(--line); background:var(--card); color:var(--ink);
+    font-size:15px; font-weight:700; cursor:pointer;
+  }
+  .year-pick button[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .stat{
+    background:var(--soft); border-radius:20px; padding:18px 16px; text-align:center;
+    transition:background .35s ease;
+  }
+  .stat .num{ font-size:30px; font-weight:900; color:var(--accent); line-height:1.15; word-break:break-all; }
+  .stat .num small{ font-size:14px; font-weight:700; }
+  .stat .lab{ font-size:13px; color:var(--muted); margin-top:5px; font-weight:600; }
+  .stat.wide{ grid-column:1 / -1; }
+  .stat.wide .num{ font-size:40px; }
+  /* 柱状图 */
+  .chart{ display:flex; align-items:flex-end; gap:6px; height:150px; padding-top:22px; }
+  .col{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; min-width:0; }
+  .col .v{ font-size:11px; font-weight:700; color:var(--accent); margin-bottom:4px; }
+  .col .b{
+    width:100%; max-width:34px; border-radius:8px 8px 4px 4px; min-height:3px;
+    background:linear-gradient(180deg,var(--accent2),var(--accent));
+  }
+  .col .m{ font-size:11px; color:var(--muted); margin-top:6px; }
+  /* 排行 */
+  .rank-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:15px; }
+  .rank-row:last-child{ border-bottom:none; }
+  .rank-row .name{ flex:1; font-weight:600; }
+  .rank-row .track{ flex:1.4; height:10px; background:var(--soft); border-radius:999px; overflow:hidden; }
+  .rank-row .fill{ height:100%; background:linear-gradient(90deg,var(--accent2),var(--accent)); border-radius:999px; }
+  .rank-row .cnt{ color:var(--muted); font-size:13.5px; min-width:64px; text-align:right; }
+  .summary p{ font-size:15.5px; line-height:1.85; margin:0 0 10px; }
+  .summary p:last-child{ margin-bottom:0; }
+  .summary b{ color:var(--accent); }
+  .btn{
+    display:block; width:100%; min-height:54px; border:none; border-radius:18px;
+    background:linear-gradient(90deg,var(--accent2),var(--accent)); color:#fff;
+    font-size:17px; font-weight:800; font-family:inherit; cursor:pointer;
+    box-shadow:var(--shadow); padding:14px;
+  }
+  .btn:active{ transform:scale(.985); }
+  .btn.ghost{ background:var(--card); color:var(--accent); border:2px solid var(--accent2); box-shadow:none; margin-top:12px; }
+  .foot{ text-align:center; color:var(--muted); font-size:12.5px; line-height:1.7; padding:6px 10px 0; }
+  @media (max-width:380px){
+    .stat .num{ font-size:25px; } .stat.wide .num{ font-size:33px; } h1{ font-size:26px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="card">
+    <span class="badge">只读苹果健康 · 本地生成</span>
+    <h1>你的<span class="heart">苹果健康</span><br>年度报告</h1>
+    <p class="sub">从 iPhone「健康」App 导出数据，导入这个页面，就能生成属于你的年度运动报告。文件只在你自己的手机浏览器里处理，不上传、不收集。</p>
+  </section>
+
+  <section class="card" aria-label="选择主题色">
+    <h2>选个喜欢的颜色</h2>
+    <div class="themes" id="themes"></div>
+    <div class="custom-row">
+      <label for="customColor">自定义颜色
+        <input type="color" id="customColor" value="#f2789f" aria-label="自定义主题色">
+      </label>
+      <span class="sub" style="font-size:13px">报告和保存的图片会一起变色</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>三步导出你的健康数据</h2>
+    <ol class="steps">
+      <li>打开 iPhone 自带的<b>「健康」App</b>，点右上角你的<b>头像</b>。</li>
+      <li>滑到最下面，点<b>「导出所有健康数据」</b>，等它打包完成。</li>
+      <li>选择<b>「存储到文件」</b>存好，然后回到这个页面，点下面导入那个文件（zip 或解压后的 export.xml 都可以）。</li>
+    </ol>
+    <p class="note">网页没法直接读取 HealthKit，所以需要你手动导出一次。导出的是你自己的数据，全程在你手机上完成。</p>
+  </section>
+
+  <section class="card">
+    <label class="drop" for="fileInput">
+      <div class="icon" aria-hidden="true">🌸</div>
+      <p class="big">点这里导入健康数据</p>
+      <p class="small">支持导出的 zip 文件，或解压后的 export.xml<br>文件只在本机浏览器解析，绝不上传</p>
+    </label>
+    <input type="file" id="fileInput" accept=".zip,.xml,application/zip,text/xml">
+    <div class="progress" id="progress">
+      <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+      <p id="progressText">正在读取…</p>
+    </div>
+    <div class="err" id="errBox" role="alert"></div>
+  </section>
+
+  <div id="report">
+    <section class="card">
+      <div class="report-head">
+        <div class="year" id="rYearLabel">—</div>
+        <h2>年度运动报告</h2>
+        <p class="sub" id="rRange"></p>
+      </div>
+      <div class="year-pick" id="yearPick" aria-label="选择年份"></div>
+    </section>
+
+    <section class="card">
+      <div class="grid" id="statGrid"></div>
+    </section>
+
+    <section class="card">
+      <h2>每月训练次数</h2>
+      <div class="chart" id="monthChart"></div>
+    </section>
+
+    <section class="card" id="typeCard">
+      <h2>最常练的项目</h2>
+      <div id="typeRank"></div>
+    </section>
+
+    <section class="card summary">
+      <h2>年度总结</h2>
+      <div id="summaryBox"></div>
+    </section>
+
+    <section class="card">
+      <button class="btn" id="saveImg" type="button">保存报告图片</button>
+      <button class="btn ghost" id="again" type="button">换一份数据重新生成</button>
+      <p class="note" style="text-align:center">图片在你的手机上生成，保存后可以发朋友圈或小红书。</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>隐私承诺</h2>
+    <ul class="privacy">
+      <li><b>只用苹果健康数据</b>：只读取你主动导入的健康导出文件里的步数、距离、爬楼、训练、睡眠、静息心率。</li>
+      <li><b>不获取其他任何数据</b>：不读通讯录、相册、定位，不申请任何权限。</li>
+      <li><b>不上传、不联网</b>：解析和生成报告全在你手机的浏览器里完成，没有服务器接收你的文件。</li>
+      <li><b>不保存</b>：关掉页面，数据就没了；这个页面不做任何统计和追踪。</li>
+    </ul>
+  </section>
+
+  <p class="foot">步数与距离按单一来源统计，避免手机和手表重复计数。<br>睡眠按实际睡着时长（核心 + 深度 + 快速眼动）计算。</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var root = document.documentElement;
+
+  /* ---------- 主题 ---------- */
+  var THEMES = [
+    { id:"pink",   name:"粉粉嫩嫩", dot:"linear-gradient(135deg,#ffd3e2,#f2789f)",
+      vars:{ "--bg":"#fff3f6","--bg-grad":"none","--card":"#ffffff","--ink":"#5b3040","--muted":"#b08190",
+             "--accent":"#f2789f","--accent2":"#ffb3c8","--soft":"#ffe3ec","--line":"#ffd9e4",
+             "--shadow":"0 10px 30px rgba(242,120,159,.16)" } },
+    { id:"blackgold", name:"黑金高级", dot:"linear-gradient(135deg,#3a3a3c,#d4af37)",
+      vars:{ "--bg":"#101012","--bg-grad":"none","--card":"#1c1c1f","--ink":"#f3e9d2","--muted":"#a99c7e",
+             "--accent":"#d4af37","--accent2":"#f0d98c","--soft":"#2a2517","--line":"#38332a",
+             "--shadow":"0 10px 30px rgba(0,0,0,.45)" } },
+    { id:"cream", name:"奶油温柔", dot:"linear-gradient(135deg,#f7e3c3,#e0a458)",
+      vars:{ "--bg":"#fdf6ec","--bg-grad":"none","--card":"#fffdf8","--ink":"#5d4a33","--muted":"#ab9271",
+             "--accent":"#dd9a4e","--accent2":"#f2cf9f","--soft":"#f8ead3","--line":"#f0dec2",
+             "--shadow":"0 10px 30px rgba(221,154,78,.16)" } },
+    { id:"pinkblue", name:"粉蓝渐变", dot:"linear-gradient(135deg,#ffb3c8,#7fb2f0)",
+      vars:{ "--bg":"#fdeef4","--bg-grad":"linear-gradient(160deg,#ffe4ef 0%,#e8efff 60%,#e3f4ff 100%)",
+             "--card":"#ffffff","--ink":"#3d3a5c","--muted":"#8b8bb3",
+             "--accent":"#f278a8","--accent2":"#7fb2f0","--soft":"#e9edff","--line":"#dfe4fb",
+             "--shadow":"0 10px 30px rgba(127,178,240,.20)" } },
+    { id:"mint", name:"薄荷清新", dot:"linear-gradient(135deg,#b8ecd9,#3cb98c)",
+      vars:{ "--bg":"#effaf4","--bg-grad":"none","--card":"#ffffff","--ink":"#27473a","--muted":"#7ba392",
+             "--accent":"#2fae83","--accent2":"#8fdcc0","--soft":"#dcf5ea","--line":"#c6ecdb",
+             "--shadow":"0 10px 30px rgba(47,174,131,.16)" } },
+    { id:"grape", name:"葡萄紫", dot:"linear-gradient(135deg,#d9c2f5,#8b5cf6)",
+      vars:{ "--bg":"#f6f1fd","--bg-grad":"none","--card":"#ffffff","--ink":"#3f2d5c","--muted":"#9785b8",
+             "--accent":"#8b5cf6","--accent2":"#c4a5f7","--soft":"#ece2fc","--line":"#ddcdf8",
+             "--shadow":"0 10px 30px rgba(139,92,246,.16)" } }
+  ];
+  var currentTheme = THEMES[0];
+  var themesBox = document.getElementById("themes");
+
+  function applyVars(vars){
+    Object.keys(vars).forEach(function(k){ root.style.setProperty(k, vars[k]); });
+  }
+  function markTheme(id){
+    var btns = themesBox.querySelectorAll(".theme-btn");
+    btns.forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.id === id ? "true" : "false"); });
+  }
+  THEMES.forEach(function(t){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "theme-btn"; b.dataset.id = t.id;
+    b.setAttribute("aria-pressed", t.id === "pink" ? "true" : "false");
+    b.innerHTML = '<span class="dot" style="background:' + t.dot + '"></span>' + t.name;
+    b.addEventListener("click", function(){
+      currentTheme = t; applyVars(t.vars); markTheme(t.id);
+      document.getElementById("customColor").value = t.vars["--accent"];
+    });
+    themesBox.appendChild(b);
+  });
+
+  function hexToRgb(hex){
+    var n = parseInt(hex.slice(1), 16);
+    return [ (n >> 16) & 255, (n >> 8) & 255, n & 255 ];
+  }
+  function mix(hex, target, amt){ // amt 0..1 向 target 混合
+    var a = hexToRgb(hex), b = hexToRgb(target);
+    var c = a.map(function(v,i){ return Math.round(v + (b[i] - v) * amt); });
+    return "#" + c.map(function(v){ return ("0" + v.toString(16)).slice(-2); }).join("");
+  }
+  document.getElementById("customColor").addEventListener("input", function(e){
+    var c = e.target.value;
+    var vars = {
+      "--bg": mix(c, "#ffffff", .93), "--bg-grad":"none", "--card":"#ffffff",
+      "--ink": mix(c, "#1a1a1a", .72), "--muted": mix(c, "#ffffff", .38),
+      "--accent": c, "--accent2": mix(c, "#ffffff", .45),
+      "--soft": mix(c, "#ffffff", .86), "--line": mix(c, "#ffffff", .74),
+      "--shadow": "0 10px 30px " + c + "2e"
+    };
+    currentTheme = { id:"custom", name:"自定义", vars:vars };
+    applyVars(vars); markTheme("custom");
+  });
+
+  /* ---------- 工具 ---------- */
+  function fmt(n){ return Math.round(n).toLocaleString("zh-CN"); }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+  var errBox = document.getElementById("errBox");
+  function showErr(msg){ errBox.textContent = msg; errBox.className = "err on"; }
+  function hideErr(){ errBox.className = "err"; }
+  var progress = document.getElementById("progress");
+  var barFill = document.getElementById("barFill");
+  var progressText = document.getElementById("progressText");
+  function setProgress(pct, text){
+    progress.className = "progress on";
+    barFill.style.width = pct + "%";
+    if (text) progressText.textContent = text;
+  }
+  function endProgress(){ progress.className = "progress"; barFill.style.width = "0%"; }
+
+  /* ---------- zip 读取（本地解压 export.xml） ---------- */
+  function extractXmlFromZip(buf){
+    var dv = new DataView(buf);
+    var len = buf.byteLength, eocd = -1;
+    for (var i = len - 22; i >= Math.max(0, len - 22 - 65536); i--){
+      if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("这个 zip 文件读不出来，请确认是健康 App 导出的文件。");
+    var count = dv.getUint16(eocd + 10, true);
+    var cdOff = dv.getUint32(eocd + 16, true);
+    var dec = new TextDecoder("utf-8");
+    var target = null, p = cdOff;
+    for (var k = 0; k < count; k++){
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      var method = dv.getUint16(p + 10, true);
+      var compSize = dv.getUint32(p + 20, true);
+      var nameLen = dv.getUint16(p + 28, true);
+      var extraLen = dv.getUint16(p + 30, true);
+      var commentLen = dv.getUint16(p + 32, true);
+      var localOff = dv.getUint32(p + 42, true);
+      var name = dec.decode(new Uint8Array(buf, p + 46, nameLen));
+      if (/(^|\/)export\.xml$/i.test(name)) target = { method:method, compSize:compSize, localOff:localOff };
+      p += 46 + nameLen + extraLen + commentLen;
+    }
+    if (!target) throw new Error("zip 里没找到 export.xml，请确认导出的是「所有健康数据」。");
+    var lp = target.localOff;
+    if (dv.getUint32(lp, true) !== 0x04034b50) throw new Error("zip 文件结构异常，换个文件再试。");
+    var lNameLen = dv.getUint16(lp + 26, true);
+    var lExtraLen = dv.getUint16(lp + 28, true);
+    var dataStart = lp + 30 + lNameLen + lExtraLen;
+    var comp = new Uint8Array(buf, dataStart, target.compSize);
+    if (target.method === 0) return Promise.resolve(new TextDecoder("utf-8").decode(comp));
+    if (target.method === 8){
+      if (typeof DecompressionStream === "undefined")
+        throw new Error("这个浏览器不支持直接解压。请先在「文件」App 里点开 zip 解压，再导入里面的 export.xml。");
+      var stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Response(stream).text();
+    }
+    throw new Error("不支持的压缩格式，请先在「文件」App 里解压，再导入 export.xml。");
+  }
+
+  /* ---------- 解析 ---------- */
+  var WORKOUT_NAMES = {
+    TraditionalStrengthTraining:"力量训练", FunctionalStrengthTraining:"功能性力量",
+    Running:"跑步", Walking:"步行", Cycling:"骑行", Swimming:"游泳", Yoga:"瑜伽",
+    HighIntensityIntervalTraining:"高强度间歇", CoreTraining:"核心训练",
+    Elliptical:"椭圆机", Rowing:"划船", StairClimbing:"爬楼梯", Hiking:"徒步",
+    Dance:"舞蹈", Pilates:"普拉提", Cooldown:"放松整理", Flexibility:"柔韧拉伸",
+    MixedCardio:"混合有氧", JumpRope:"跳绳", Badminton:"羽毛球", TableTennis:"乒乓球",
+    Basketball:"篮球", Soccer:"足球", Tennis:"网球", Boxing:"拳击",
+    MartialArts:"武术格斗", Barre:"芭杆", TaiChi:"太极", MindAndBody:"身心训练",
+    PreparationAndRecovery:"热身恢复", Other:"其他训练"
+  };
+  function attr(tag, name){
+    var m = tag.match(new RegExp(name + '="([^"]*)"'));
+    return m ? m[1] : "";
+  }
+  function newYear(){
+    return {
+      stepsBySource:{}, distBySource:{}, flightsBySource:{},
+      stepsByDay:{}, sleepBySourceDay:{},
+      rhrSum:0, rhrCount:0,
+      workouts:0, workoutMin:0, monthWorkouts:new Array(12).fill(0),
+      types:{}, morning:0, longestMin:0, activeDays:{}
+    };
+  }
+  var yearsData = {};   // year -> agg
+  var currentYear = null;
+
+  function parseXml(text, done){
+    yearsData = {};
+    var re = /<(Record|Workout)\b[^>]*>/g;
+    var total = text.length, m, processed = 0;
+    function step(){
+      var n = 0;
+      while (n < 30000 && (m = re.exec(text)) !== null){
+        n++; processed = m.index;
+        var tag = m[0];
+        if (m[1] === "Workout"){
+          var sd = attr(tag, "startDate");
+          var y = parseInt(sd.slice(0,4), 10); if (!y) continue;
+          var Y = yearsData[y] || (yearsData[y] = newYear());
+          var dur = parseFloat(attr(tag, "duration")) || 0;
+          var unit = attr(tag, "durationUnit");
+          var mins = unit === "hr" ? dur * 60 : unit === "sec" ? dur / 60 : dur;
+          Y.workouts++; Y.workoutMin += mins;
+          var mo = parseInt(sd.slice(5,7), 10) - 1;
+          if (mo >= 0 && mo < 12) Y.monthWorkouts[mo]++;
+          var type = attr(tag, "workoutActivityType").replace("HKWorkoutActivityType", "");
+          var tname = WORKOUT_NAMES[type] || type || "其他训练";
+          Y.types[tname] = (Y.types[tname] || 0) + 1;
+          var hour = parseInt(sd.slice(11,13), 10);
+          if (hour >= 5 && hour < 10) Y.morning++;
+          if (mins > Y.longestMin) Y.longestMin = mins;
+          Y.activeDays[sd.slice(0,10)] = 1;
+          continue;
+        }
+        // Record：只处理关心的类型
+        var typeAttr = attr(tag, "type");
+        var kind = null;
+        if (typeAttr === "HKQuantityTypeIdentifierStepCount") kind = "steps";
+        else if (typeAttr === "HKQuantityTypeIdentifierDistanceWalkingRunning") kind = "dist";
+        else if (typeAttr === "HKQuantityTypeIdentifierFlightsClimbed") kind = "flights";
+        else if (typeAttr === "HKQuantityTypeIdentifierRestingHeartRate") kind = "rhr";
+        else if (typeAttr === "HKCategoryTypeIdentifierSleepAnalysis") kind = "sleep";
+        else continue;
+        var sDate = attr(tag, "startDate");
+        var yy = parseInt(sDate.slice(0,4), 10); if (!yy) continue;
+        var A = yearsData[yy] || (yearsData[yy] = newYear());
+        var src = attr(tag, "sourceName") || "未知来源";
+        if (kind === "sleep"){
+          var val = attr(tag, "value");
+          if (val.indexOf("Asleep") === -1) continue; // 只算睡着，排除躺床/清醒
+          var eDate = attr(tag, "endDate");
+          var t0 = Date.parse(sDate.replace(" ", "T").replace(/ ([+-]\d{2})(\d{2})$/, "$1:$2"));
+          var t1 = Date.parse(eDate.replace(" ", "T").replace(/ ([+-]\d{2})(\d{2})$/, "$1:$2"));
+          if (isNaN(t0) || isNaN(t1) || t1 <= t0) continue;
+          var dayKey = eDate.slice(0,10);
+          var bySrc = A.sleepBySourceDay[src] || (A.sleepBySourceDay[src] = {});
+          bySrc[dayKey] = (bySrc[dayKey] || 0) + (t1 - t0) / 3600000;
+          continue;
+        }
+        var v = parseFloat(attr(tag, "value"));
+        if (isNaN(v)) continue;
+        if (kind === "steps"){
+          A.stepsBySource[src] = (A.stepsBySource[src] || 0) + v;
+          var dk = src + "|" + sDate.slice(0,10);
+          A.stepsByDay[dk] = (A.stepsByDay[dk] || 0) + v;
+        } else if (kind === "dist"){
+          var u = attr(tag, "unit");
+          var km = u === "mi" ? v * 1.60934 : u === "m" ? v / 1000 : v;
+          A.distBySource[src] = (A.distBySource[src] || 0) + km;
+        } else if (kind === "flights"){
+          A.flightsBySource[src] = (A.flightsBySource[src] || 0) + v;
+        } else if (kind === "rhr"){
+          A.rhrSum += v; A.rhrCount++;
+        }
+      }
+      setProgress(Math.min(99, Math.round(processed / total * 100)), "正在本地解析你的健康数据…");
+      if (m !== null){ setTimeout(step, 0); }
+      else { setProgress(100, "解析完成"); done(); }
+    }
+    step();
+  }
+
+  function bestSource(map){
+    var best = null, bestVal = -1;
+    Object.keys(map).forEach(function(k){ if (map[k] > bestVal){ bestVal = map[k]; best = k; } });
+    return { source:best, value: bestVal < 0 ? 0 : bestVal };
+  }
+  function summarize(y){
+    var A = yearsData[y];
+    var steps = bestSource(A.stepsBySource);
+    var dist = bestSource(A.distBySource);
+    var flights = bestSource(A.flightsBySource);
+    var bestDay = { date:"", steps:0 };
+    Object.keys(A.stepsByDay).forEach(function(k){
+      var parts = k.split("|");
+      if (parts[0] === steps.source && A.stepsByDay[k] > bestDay.steps)
+        bestDay = { date:parts[1], steps:A.stepsByDay[k] };
+    });
+    // 睡眠：选记录夜晚最多的来源
+    var sleepAvg = 0, sleepNights = 0, shortNights = 0;
+    Object.keys(A.sleepBySourceDay).forEach(function(src){
+      var days = A.sleepBySourceDay[src];
+      var vals = Object.keys(days).map(function(d){ return days[d]; }).filter(function(h){ return h > 1 && h < 16; });
+      if (vals.length > sleepNights){
+        sleepNights = vals.length;
+        sleepAvg = vals.reduce(function(a,b){ return a+b; }, 0) / vals.length;
+        shortNights = vals.filter(function(h){ return h < 6; }).length;
+      }
+    });
+    var types = Object.keys(A.types).map(function(k){ return { name:k, count:A.types[k] }; })
+      .sort(function(a,b){ return b.count - a.count; });
+    var bestMonth = 0;
+    A.monthWorkouts.forEach(function(c,i){ if (c > A.monthWorkouts[bestMonth]) bestMonth = i; });
+    return {
+      year:y, workouts:A.workouts, workoutHours:A.workoutMin / 60,
+      monthWorkouts:A.monthWorkouts, types:types,
+      morning:A.morning, longestMin:A.longestMin,
+      activeDays:Object.keys(A.activeDays).length,
+      steps:steps.value, distKm:dist.value, flights:flights.value,
+      bestDay:bestDay, sleepAvg:sleepAvg, sleepNights:sleepNights, shortNights:shortNights,
+      rhr: A.rhrCount ? A.rhrSum / A.rhrCount : 0, bestMonth:bestMonth
+    };
+  }
+
+  /* ---------- 渲染报告 ---------- */
+  var lastSummary = null;
+  function statHtml(num, unit, lab, wide){
+    return '<div class="stat' + (wide ? " wide" : "") + '"><div class="num">' + num +
+      (unit ? ' <small>' + unit + "</small>" : "") + '</div><div class="lab">' + lab + "</div></div>";
+  }
+  function renderReport(y){
+    currentYear = y;
+    var s = summarize(y);
+    lastSummary = s;
+    document.getElementById("rYearLabel").textContent = y + " 年";
+    document.getElementById("rRange").textContent =
+      s.workouts > 0 ? "这一年，你认真对待自己的每一天" : "这一年还没有训练记录";
+    var pick = document.getElementById("yearPick");
+    pick.querySelectorAll("button").forEach(function(b){
+      b.setAttribute("aria-pressed", String(Number(b.dataset.year) === y));
+    });
+
+    var html = "";
+    html += statHtml(fmt(s.workouts), "次", "全年训练", true);
+    html += statHtml(fmt(s.workoutHours), "小时", "训练总时长");
+    html += statHtml(fmt(s.activeDays), "天", "有训练的日子");
+    html += statHtml(fmt(s.steps), "步", "全年总步数");
+    html += statHtml(s.distKm >= 100 ? fmt(s.distKm) : s.distKm.toFixed(1), "公里", "步行 + 跑步距离");
+    if (s.flights > 0) html += statHtml(fmt(s.flights), "层", "爬楼层数");
+    if (s.sleepNights > 0) html += statHtml(s.sleepAvg.toFixed(1), "小时", "平均每晚睡眠");
+    if (s.rhr > 0) html += statHtml(fmt(s.rhr), "次/分", "平均静息心率");
+    if (s.bestDay.steps > 0)
+      html += statHtml(fmt(s.bestDay.steps), "步", "最能走的一天 · " + s.bestDay.date.slice(5).replace("-", "月") + "日");
+    document.getElementById("statGrid").innerHTML = html;
+
+    var max = Math.max.apply(null, s.monthWorkouts.concat([1]));
+    document.getElementById("monthChart").innerHTML = s.monthWorkouts.map(function(c, i){
+      var h = Math.max(2, Math.round(c / max * 100));
+      return '<div class="col"><div class="v">' + (c || "") + '</div>' +
+        '<div class="b" style="height:' + h + '%"></div><div class="m">' + (i + 1) + "月</div></div>";
+    }).join("");
+
+    var typeCard = document.getElementById("typeCard");
+    if (s.types.length){
+      typeCard.style.display = "";
+      var tmax = s.types[0].count;
+      document.getElementById("typeRank").innerHTML = s.types.slice(0, 6).map(function(t){
+        return '<div class="rank-row"><span class="name">' + esc(t.name) + '</span>' +
+          '<span class="track"><span class="fill" style="display:block;width:' +
+          Math.round(t.count / tmax * 100) + '%"></span></span>' +
+          '<span class="cnt">' + t.count + " 次</span></div>";
+      }).join("");
+    } else typeCard.style.display = "none";
+
+    // 年度总结
+    var lines = [];
+    if (s.workouts > 0){
+      lines.push("这一年你训练了 <b>" + fmt(s.workouts) + " 次</b>，累计 <b>" + fmt(s.workoutHours) +
+        " 小时</b>，分布在 <b>" + s.activeDays + " 天</b>里。" +
+        (s.types.length ? "最常练的是<b>" + esc(s.types[0].name) + "</b>，一共 " + s.types[0].count + " 次。" : ""));
+      lines.push("<b>" + (s.bestMonth + 1) + " 月</b>是你最勤快的一个月，练了 " +
+        s.monthWorkouts[s.bestMonth] + " 次" +
+        (s.morning > s.workouts * 0.5
+          ? "；而且大半训练都在早上完成，你是货真价实的晨练派。"
+          : "。") +
+        (s.longestMin >= 30 ? "单次最长的一练坚持了 " + fmt(s.longestMin) + " 分钟。" : ""));
+    }
+    if (s.steps > 0){
+      lines.push("全年走了 <b>" + fmt(s.steps) + " 步</b>、<b>" + fmt(s.distKm) + " 公里</b>" +
+        (s.bestDay.steps > 0
+          ? "，最能走的一天是 " + s.bestDay.date.slice(5).replace("-", "月") + "日，走了 " + fmt(s.bestDay.steps) + " 步。"
+          : "。"));
+    }
+    if (s.sleepNights > 0){
+      lines.push("睡眠方面，平均每晚睡 <b>" + s.sleepAvg.toFixed(1) + " 小时</b>" +
+        (s.shortNights > 0 ? "，有 " + s.shortNights + " 个夜晚不足 6 小时" : "") +
+        (s.sleepAvg >= 7.5 ? "，睡得很扎实，继续保持。" :
+         s.sleepAvg >= 6.5 ? "。练得这么认真，觉睡够了，效果会更明显。" :
+         "。这一年辛苦了，新的一年先把觉睡够。"));
+    }
+    if (s.rhr > 0) lines.push("平均静息心率 <b>" + fmt(s.rhr) + " 次/分</b>，这是身体给你的年度答卷。");
+    if (!lines.length) lines.push("这一年的数据还很少。先从记录第一次训练开始吧。");
+    document.getElementById("summaryBox").innerHTML =
+      lines.map(function(l){ return "<p>" + l + "</p>"; }).join("");
+
+    var report = document.getElementById("report");
+    report.className = "on";
+    report.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+
+  /* ---------- 导入文件 ---------- */
+  document.getElementById("fileInput").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    hideErr();
+    setProgress(3, "正在读取文件…");
+    var isZip = /\.zip$/i.test(file.name) || file.type === "application/zip";
+    var read = isZip
+      ? file.arrayBuffer().then(extractXmlFromZip)
+      : file.text();
+    read.then(function(text){
+      if (!text || text.indexOf("HealthData") === -1 && text.indexOf("<Record") === -1 && text.indexOf("<Workout") === -1)
+        throw new Error("这个文件里没有健康数据。请导入健康 App 导出的 zip，或解压后的 export.xml。");
+      setProgress(8, "正在本地解析你的健康数据…");
+      parseXml(text, function(){
+        endProgress();
+        var years = Object.keys(yearsData).map(Number).sort(function(a,b){ return b - a; });
+        if (!years.length){ showErr("没解析到可用数据，确认一下导出的是「所有健康数据」。"); return; }
+        var pick = document.getElementById("yearPick");
+        pick.innerHTML = "";
+        years.forEach(function(y){
+          var b = document.createElement("button");
+          b.type = "button"; b.textContent = y + " 年"; b.dataset.year = y;
+          b.addEventListener("click", function(){ renderReport(y); });
+          pick.appendChild(b);
+        });
+        // 默认选训练最多的年份
+        var def = years.slice().sort(function(a,b){
+          return (yearsData[b].workouts || 0) - (yearsData[a].workouts || 0);
+        })[0];
+        renderReport(def);
+      });
+    }).catch(function(err){
+      endProgress();
+      showErr(err && err.message ? err.message : "读取失败，换个文件再试一次。");
+    });
+  });
+
+  document.getElementById("again").addEventListener("click", function(){
+    document.getElementById("fileInput").click();
+  });
+
+  /* ---------- 保存报告图片（本地 canvas 绘制，跟随主题） ---------- */
+  document.getElementById("saveImg").addEventListener("click", function(){
+    if (!lastSummary) return;
+    var s = lastSummary, v = currentTheme.vars;
+    var W = 1080, H = 1440;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    function rr(x, y, w, h, r){
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    // 背景
+    if (v["--bg-grad"] && v["--bg-grad"] !== "none"){
+      var g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, "#ffe4ef"); g.addColorStop(.6, "#e8efff"); g.addColorStop(1, "#e3f4ff");
+      ctx.fillStyle = g;
+    } else ctx.fillStyle = v["--bg"];
+    ctx.fillRect(0, 0, W, H);
+    // 卡片
+    ctx.fillStyle = v["--card"]; rr(56, 56, W - 112, H - 112, 48); ctx.fill();
+    ctx.textAlign = "center";
+    ctx.fillStyle = v["--accent"];
+    ctx.font = "700 34px -apple-system,'PingFang SC',sans-serif";
+    ctx.fillText(s.year + " 年 · 苹果健康", W / 2, 168);
+    ctx.fillStyle = v["--ink"];
+    ctx.font = "900 72px -apple-system,'PingFang SC',sans-serif";
+    ctx.fillText("年度运动报告", W / 2, 256);
+
+    var stats = [
+      [fmt(s.workouts) + " 次", "全年训练"],
+      [fmt(s.workoutHours) + " 小时", "训练总时长"],
+      [fmt(s.steps) + " 步", "全年总步数"],
+      [fmt(s.distKm) + " 公里", "步行 + 跑步距离"]
+    ];
+    if (s.sleepNights > 0) stats.push([s.sleepAvg.toFixed(1) + " 小时", "平均每晚睡眠"]);
+    if (s.rhr > 0) stats.push([fmt(s.rhr) + " 次/分", "平均静息心率"]);
+    var cols = 2, cw = (W - 112 - 72 - 28) / cols, ch = 168, x0 = 56 + 36, y0 = 320;
+    stats.slice(0, 6).forEach(function(st, i){
+      var x = x0 + (i % cols) * (cw + 28), y = y0 + Math.floor(i / cols) * (ch + 28);
+      ctx.fillStyle = v["--soft"]; rr(x, y, cw, ch, 32); ctx.fill();
+      ctx.fillStyle = v["--accent"];
+      ctx.font = "900 52px -apple-system,'PingFang SC',sans-serif";
+      ctx.fillText(st[0], x + cw / 2, y + 82);
+      ctx.fillStyle = v["--muted"];
+      ctx.font = "600 30px -apple-system,'PingFang SC',sans-serif";
+      ctx.fillText(st[1], x + cw / 2, y + 130);
+    });
+
+    var rows = Math.ceil(Math.min(stats.length, 6) / cols);
+    var chartY = y0 + rows * (ch + 28) + 30;
+    ctx.fillStyle = v["--ink"]; ctx.textAlign = "left";
+    ctx.font = "800 36px -apple-system,'PingFang SC',sans-serif";
+    ctx.fillText("每月训练次数", x0, chartY);
+    var max = Math.max.apply(null, s.monthWorkouts.concat([1]));
+    var bw = (W - 112 - 72) / 12, baseY = chartY + 230;
+    s.monthWorkouts.forEach(function(c, i){
+      var h = Math.max(6, c / max * 170);
+      var x = x0 + i * bw + 8;
+      var grad = ctx.createLinearGradient(0, baseY - h, 0, baseY);
+      grad.addColorStop(0, v["--accent2"]); grad.addColorStop(1, v["--accent"]);
+      ctx.fillStyle = grad; rr(x, baseY - h, bw - 16, h, 10); ctx.fill();
+      ctx.fillStyle = v["--muted"]; ctx.textAlign = "center";
+      ctx.font = "600 24px -apple-system,'PingFang SC',sans-serif";
+      ctx.fillText((i + 1) + "月", x + (bw - 16) / 2, baseY + 40);
+      if (c > 0){
+        ctx.fillStyle = v["--accent"]; ctx.font = "700 26px -apple-system,'PingFang SC',sans-serif";
+        ctx.fillText(String(c), x + (bw - 16) / 2, baseY - h - 12);
+      }
+    });
+    ctx.fillStyle = v["--muted"]; ctx.textAlign = "center";
+    ctx.font = "500 26px -apple-system,'PingFang SC',sans-serif";
+    ctx.fillText("数据来自苹果健康 · 本地生成，未上传", W / 2, H - 110);
+
+    cv.toBlob(function(blob){
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = s.year + "苹果健康年度报告.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    }, "image/png");
+  });
+})();
+</script>
+</body>
+</html>
