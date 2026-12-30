@@ -75,11 +75,15 @@
   .drop .small{ font-size:13.5px; color:var(--muted); margin:0; line-height:1.6; }
   .drop .icon{ font-size:38px; line-height:1; margin-bottom:10px; }
   input[type="file"]{ position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
-  .progress{ display:none; margin-top:16px; }
+  .drop.disabled{ opacity:.55; pointer-events:none; }
+  .progress{ display:none; margin-top:18px; }
   .progress.on{ display:block; }
-  .bar-track{ height:12px; border-radius:999px; background:var(--soft); overflow:hidden; }
-  .bar-fill{ height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,var(--accent2),var(--accent)); transition:width .2s ease; }
-  .progress p{ font-size:13.5px; color:var(--muted); text-align:center; margin:8px 0 0; }
+  .progress-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:9px; }
+  #progressStage{ font-size:16px; font-weight:800; color:var(--ink); }
+  #progressPct{ font-size:22px; font-weight:900; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .bar-track{ height:16px; border-radius:999px; background:var(--soft); overflow:hidden; }
+  .bar-fill{ height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,var(--accent2),var(--accent)); transition:width .15s linear; }
+  .progress p{ font-size:13.5px; color:var(--muted); text-align:center; margin:9px 0 0; line-height:1.6; }
   .err{ display:none; margin-top:14px; background:#fff0f0; color:#b03050; border:1px solid #ffc9d4;
     border-radius:16px; padding:13px 15px; font-size:14px; line-height:1.6;
     white-space:pre-wrap; word-break:break-all; }
@@ -178,12 +182,14 @@
     <label class="drop" for="fileInput">
       <div class="icon" aria-hidden="true">🌸</div>
       <p class="big">点这里导入健康数据</p>
-      <p class="small">支持健康 App 导出的 zip（不用解压），或解压后的 xml<br>文件只在本机浏览器解析，绝不上传</p>
+      <p class="small">支持健康 App 导出的 zip（不用解压），或解压后的 xml<br>文件只在本机浏览器解析，绝不上传<br>文件很大也没关系，会分块慢慢读，导入时别关页面、别锁屏</p>
     </label>
     <input type="file" id="fileInput">
-    <div class="progress" id="progress">
+    <div class="progress" id="progress" role="progressbar" aria-label="导入进度"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="progress-head"><span id="progressStage">解压中</span><span id="progressPct">0%</span></div>
       <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
-      <p id="progressText">正在读取…</p>
+      <p id="progressText">正在打开文件…</p>
     </div>
     <div class="err" id="errBox" role="alert"></div>
   </section>
@@ -324,19 +330,213 @@
   var progress = document.getElementById("progress");
   var barFill = document.getElementById("barFill");
   var progressText = document.getElementById("progressText");
-  function setProgress(pct, text){
+  var progressStage = document.getElementById("progressStage");
+  var progressPct = document.getElementById("progressPct");
+  function setProgress(pct, stage, detail){
+    pct = Math.max(0, Math.min(100, Math.round(pct)));
     progress.className = "progress on";
     barFill.style.width = pct + "%";
-    if (text) progressText.textContent = text;
+    progressStage.textContent = stage || "";
+    progressPct.textContent = pct + "%";
+    progressText.textContent = detail || "";
+    progress.setAttribute("aria-valuenow", String(pct));
   }
   function endProgress(){ progress.className = "progress"; barFill.style.width = "0%"; }
 
-  /* ---------- zip 读取（本地解压，自动找健康数据 xml） ----------
-     不写死路径：遍历包内所有条目，任意层级、任意文件夹名（含中文）都认。
-     优先 export.xml，其次名字带 export 的 xml，再其次最大的 xml；
-     逐个解开验内容，含 HealthData / Record / Workout 的才算数
-     （这样 export_cda.xml 这类临床文档会被自动跳过）。
-     包里套包（zip 里还有 zip）也会往里找一层。 */
+  var yearsData = {};   // year -> agg（只存统计量，不存原始记录）
+  var currentYear = null;
+
+  /* ---------- 流式解析核心（分块解压 + 分块扫描，内存恒定） ----------
+     export.xml 可达几百 MB，iPhone Safari 把全文读进内存会被系统杀掉
+     （页面显示「重复出现问题」）。这里全程流式，绝不把整个文件读成
+     一个字符串：只读 zip 目录定位文件 → DecompressionStream 分块解压 →
+     逐块扫描 Record/Workout 标签、只累加统计量 → 处理完即释放。
+     内存占用与文件大小无关；解析中途定期让出主线程，页面不卡死。
+     zip 内不写死路径：任意层级、任意文件夹名（含中文）都认，
+     优先 export.xml，临床文档 export_cda.xml 窥探开头即跳过，
+     包里套包也会往里找。 */
+  // __CORE_START__
+  var WORKOUT_NAMES = {
+    TraditionalStrengthTraining:"力量训练", FunctionalStrengthTraining:"功能性力量",
+    Running:"跑步", Walking:"步行", Cycling:"骑行", Swimming:"游泳", Yoga:"瑜伽",
+    HighIntensityIntervalTraining:"高强度间歇", CoreTraining:"核心训练",
+    Elliptical:"椭圆机", Rowing:"划船", StairClimbing:"爬楼梯", Hiking:"徒步",
+    Dance:"舞蹈", Pilates:"普拉提", Cooldown:"放松整理", Flexibility:"柔韧拉伸",
+    MixedCardio:"混合有氧", JumpRope:"跳绳", Badminton:"羽毛球", TableTennis:"乒乓球",
+    Basketball:"篮球", Soccer:"足球", Tennis:"网球", Boxing:"拳击",
+    MartialArts:"武术格斗", Barre:"芭杆", TaiChi:"太极", MindAndBody:"身心训练",
+    PreparationAndRecovery:"热身恢复", Other:"其他训练"
+  };
+  function sleep0(){ return new Promise(function(r){ setTimeout(r, 0); }); }
+  function getAttr(tag, name){
+    var key = " " + name + '="';
+    var i = tag.indexOf(key);
+    if (i === -1) return "";
+    var start = i + key.length;
+    var end = tag.indexOf('"', start);
+    return end === -1 ? "" : tag.slice(start, end);
+  }
+  function parseHealthDateMs(s){
+    // "2026-01-01 23:00:00 +0800"
+    if (!s || s.length < 19) return NaN;
+    var ms = Date.UTC(+s.slice(0,4), +s.slice(5,7) - 1, +s.slice(8,10),
+                      +s.slice(11,13), +s.slice(14,16), +s.slice(17,19));
+    var tz = s.slice(20);
+    if (tz.length >= 5){
+      var sign = tz[0] === "-" ? -1 : 1;
+      ms -= sign * ((+tz.slice(1,3)) * 60 + (+tz.slice(3,5))) * 60000;
+    }
+    return ms;
+  }
+  function newYear(){
+    return {
+      stepsBySource:{}, distBySource:{}, flightsBySource:{},
+      stepsByDay:{}, sleepBySourceDay:{},
+      rhrSum:0, rhrCount:0,
+      workouts:0, workoutMin:0, monthWorkouts:new Array(12).fill(0),
+      types:{}, morning:0, longestMin:0, activeDays:{}
+    };
+  }
+  function createHealthParser(){
+    var years = {};
+    var buf = "";                 // 只保留未扫完的尾巴（至多一个标签）
+    var decoder = new TextDecoder("utf-8");
+    var sawTag = false;
+    var tagCount = 0;
+    var lastYield = Date.now();
+    function yearAgg(y){ return years[y] || (years[y] = newYear()); }
+
+    function processTag(tag, isWorkout, typeAttr){
+      if (isWorkout){
+        var sd = getAttr(tag, "startDate");
+        var y = parseInt(sd.slice(0,4), 10); if (!y) return;
+        var Y = yearAgg(y);
+        var dur = parseFloat(getAttr(tag, "duration")) || 0;
+        var unit = getAttr(tag, "durationUnit");
+        var mins = unit === "hr" ? dur * 60 : unit === "sec" ? dur / 60 : dur;
+        Y.workouts++; Y.workoutMin += mins;
+        var mo = parseInt(sd.slice(5,7), 10) - 1;
+        if (mo >= 0 && mo < 12) Y.monthWorkouts[mo]++;
+        var type = getAttr(tag, "workoutActivityType").replace("HKWorkoutActivityType", "");
+        var tname = WORKOUT_NAMES[type] || type || "其他训练";
+        Y.types[tname] = (Y.types[tname] || 0) + 1;
+        var hour = parseInt(sd.slice(11,13), 10);
+        if (hour >= 5 && hour < 10) Y.morning++;
+        if (mins > Y.longestMin) Y.longestMin = mins;
+        Y.activeDays[sd.slice(0,10)] = 1;
+        return;
+      }
+      var kind = null;
+      if (typeAttr === "HKQuantityTypeIdentifierStepCount") kind = "steps";
+      else if (typeAttr === "HKQuantityTypeIdentifierDistanceWalkingRunning") kind = "dist";
+      else if (typeAttr === "HKQuantityTypeIdentifierFlightsClimbed") kind = "flights";
+      else if (typeAttr === "HKQuantityTypeIdentifierRestingHeartRate") kind = "rhr";
+      else if (typeAttr === "HKCategoryTypeIdentifierSleepAnalysis") kind = "sleep";
+      else return;   // 其余记录（心率采样等占绝大多数）直接丢弃
+      var sDate = getAttr(tag, "startDate");
+      var yy = parseInt(sDate.slice(0,4), 10); if (!yy) return;
+      var A = yearAgg(yy);
+      var src = getAttr(tag, "sourceName") || "未知来源";
+      if (kind === "sleep"){
+        if (getAttr(tag, "value").indexOf("Asleep") === -1) return; // 只算睡着
+        var eDate = getAttr(tag, "endDate");
+        var t0 = parseHealthDateMs(sDate), t1 = parseHealthDateMs(eDate);
+        if (isNaN(t0) || isNaN(t1) || t1 <= t0) return;
+        var bySrc = A.sleepBySourceDay[src] || (A.sleepBySourceDay[src] = {});
+        var dayKey = eDate.slice(0,10);
+        bySrc[dayKey] = (bySrc[dayKey] || 0) + (t1 - t0) / 3600000;
+        return;
+      }
+      var v = parseFloat(getAttr(tag, "value"));
+      if (isNaN(v)) return;
+      if (kind === "steps"){
+        A.stepsBySource[src] = (A.stepsBySource[src] || 0) + v;
+        var dk = src + "|" + sDate.slice(0,10);
+        A.stepsByDay[dk] = (A.stepsByDay[dk] || 0) + v;
+      } else if (kind === "dist"){
+        var u = getAttr(tag, "unit");
+        var km = u === "mi" ? v * 1.60934 : u === "m" ? v / 1000 : v;
+        A.distBySource[src] = (A.distBySource[src] || 0) + km;
+      } else if (kind === "flights"){
+        A.flightsBySource[src] = (A.flightsBySource[src] || 0) + v;
+      } else if (kind === "rhr"){
+        A.rhrSum += v; A.rhrCount++;
+      }
+    }
+
+    async function scan(final){
+      var pos = 0;
+      while (true){
+        var i1 = buf.indexOf("<Record", pos);
+        var i2 = buf.indexOf("<Workout", pos);
+        var i, isWorkout, nameLen;
+        if (i1 === -1 && i2 === -1){
+          // 没有完整标签名：只留尾部，防标签名被切在块边界上
+          pos = final ? buf.length : Math.max(pos, buf.length - 16);
+          break;
+        }
+        if (i2 === -1 || (i1 !== -1 && i1 < i2)){ i = i1; isWorkout = false; nameLen = 7; }
+        else { i = i2; isWorkout = true; nameLen = 8; }
+        var after = i + nameLen;
+        if (after >= buf.length){ pos = final ? buf.length : i; break; }
+        var ch = buf[after];
+        if ((ch >= "A" && ch <= "Z") || (ch >= "a" && ch <= "z")){
+          pos = after; continue;   // WorkoutEvent / WorkoutRoute 等，不是训练本身
+        }
+        var end = buf.indexOf(">", i);
+        if (end === -1){
+          if (buf.length - i > 16384){ pos = after; continue; }  // 异常超长，跳过
+          pos = final ? buf.length : i;   // 标签被切在块边界，等下一块
+          break;
+        }
+        sawTag = true;
+        if (isWorkout){
+          processTag(buf.slice(i, end + 1), true, null);
+        } else {
+          // 先只取 type 值判断：无关记录（心率采样等占绝大多数）
+          // 不切片、不解析属性，直接跳过，省内存也省时间
+          var tk = buf.indexOf(' type="', i), tv = "";
+          if (tk !== -1 && tk < end){
+            var te = buf.indexOf('"', tk + 7);
+            if (te !== -1 && te <= end) tv = buf.slice(tk + 7, te);
+          }
+          if (tv === "HKQuantityTypeIdentifierStepCount" ||
+              tv === "HKQuantityTypeIdentifierDistanceWalkingRunning" ||
+              tv === "HKQuantityTypeIdentifierFlightsClimbed" ||
+              tv === "HKQuantityTypeIdentifierRestingHeartRate" ||
+              tv === "HKCategoryTypeIdentifierSleepAnalysis")
+            processTag(buf.slice(i, end + 1), false, tv);
+        }
+        pos = end + 1;
+        if ((++tagCount & 2047) === 0){
+          var now = Date.now();
+          if (now - lastYield > 40){ lastYield = now; await sleep0(); }
+        }
+      }
+      buf = buf.slice(pos);
+    }
+
+    return {
+      yearsData: years,
+      get sawTag(){ return sawTag; },
+      feedBytes: async function(bytes){
+        // 解压块可能很大，再切成 256KB 小片解码，字符串大小恒定
+        var CH = 262144;
+        for (var off = 0; off < bytes.length; off += CH){
+          var text = decoder.decode(
+            bytes.subarray(off, Math.min(bytes.length, off + CH)), { stream:true });
+          if (text){ buf += text; await scan(false); }
+        }
+      },
+      finish: async function(){
+        var text = decoder.decode();
+        if (text) buf += text;
+        await scan(true);
+        buf = "";
+      }
+    };
+  }
+
   function decodeZipName(bytes){
     var name = new TextDecoder("utf-8").decode(bytes);
     if (name.indexOf("\uFFFD") !== -1){
@@ -344,77 +544,159 @@
     }
     return name.replace(/\\/g, "/").replace(/^\.\//, "");
   }
-  function listZipEntries(buf){
-    var dv = new DataView(buf);
-    var len = buf.byteLength, eocd = -1;
-    for (var i = len - 22; i >= Math.max(0, len - 22 - 65536); i--){
+  // 只读 zip 尾部目录（几 KB），不把整个压缩包读进内存
+  async function listZipEntries(blob){
+    var size = blob.size;
+    var tailLen = Math.min(size, 22 + 65536);
+    var tail = await blob.slice(size - tailLen).arrayBuffer();
+    var dv = new DataView(tail);
+    var eocd = -1;
+    for (var i = tail.byteLength - 22; i >= 0; i--){
       if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
     }
     if (eocd < 0) throw new Error("这个文件读不出来，不像是 zip。请确认选的是健康 App 导出的文件。");
     var count = dv.getUint16(eocd + 10, true);
+    var cdSize = dv.getUint32(eocd + 12, true);
     var cdOff = dv.getUint32(eocd + 16, true);
-    // zip64：条目数/目录偏移超出普通字段时，从 zip64 记录里读
-    if ((count === 0xFFFF || cdOff === 0xFFFFFFFF) && eocd >= 20 &&
-        dv.getUint32(eocd - 20, true) === 0x07064b50){
-      var z64 = Number(dv.getBigUint64(eocd - 20 + 8, true));
-      if (z64 >= 0 && z64 + 56 <= len && dv.getUint32(z64, true) === 0x06064b50){
-        count = Number(dv.getBigUint64(z64 + 32, true));
-        cdOff = Number(dv.getBigUint64(z64 + 48, true));
+    // zip64：普通字段被写满时，从 zip64 记录里读真值
+    if ((count === 0xFFFF || cdSize === 0xFFFFFFFF || cdOff === 0xFFFFFFFF) &&
+        eocd >= 20 && dv.getUint32(eocd - 20, true) === 0x07064b50){
+      var z64Off = Number(dv.getBigUint64(eocd - 20 + 8, true));
+      var z64 = await blob.slice(z64Off, z64Off + 56).arrayBuffer();
+      var zdv = new DataView(z64);
+      if (z64.byteLength >= 56 && zdv.getUint32(0, true) === 0x06064b50){
+        count = Number(zdv.getBigUint64(32, true));
+        cdSize = Number(zdv.getBigUint64(40, true));
+        cdOff = Number(zdv.getBigUint64(48, true));
       }
     }
-    var entries = [], p = cdOff;
-    for (var k = 0; k < count && p + 46 <= len; k++){
-      if (dv.getUint32(p, true) !== 0x02014b50) break;
-      var method = dv.getUint16(p + 10, true);
-      var compSize = dv.getUint32(p + 20, true);
-      var uncompSize = dv.getUint32(p + 24, true);
-      var nameLen = dv.getUint16(p + 28, true);
-      var extraLen = dv.getUint16(p + 30, true);
-      var commentLen = dv.getUint16(p + 32, true);
-      var localOff = dv.getUint32(p + 42, true);
-      // zip64 扩展字段（0x0001）：被写满的字段按 原始大小/压缩大小/本地偏移 顺序补真值
+    if (cdSize > 134217728 || cdOff + cdSize > size)
+      throw new Error("zip 文件结构异常，换个文件再试。");
+    var cd = await blob.slice(cdOff, cdOff + cdSize).arrayBuffer();
+    var cdv = new DataView(cd);
+    var entries = [], p = 0;
+    for (var k = 0; k < count && p + 46 <= cd.byteLength; k++){
+      if (cdv.getUint32(p, true) !== 0x02014b50) break;
+      var method = cdv.getUint16(p + 10, true);
+      var compSize = cdv.getUint32(p + 20, true);
+      var uncompSize = cdv.getUint32(p + 24, true);
+      var nameLen = cdv.getUint16(p + 28, true);
+      var extraLen = cdv.getUint16(p + 30, true);
+      var commentLen = cdv.getUint16(p + 32, true);
+      var localOff = cdv.getUint32(p + 42, true);
       if (uncompSize === 0xFFFFFFFF || compSize === 0xFFFFFFFF || localOff === 0xFFFFFFFF){
         var ep = p + 46 + nameLen, eEnd = ep + extraLen;
         while (ep + 4 <= eEnd){
-          var tagId = dv.getUint16(ep, true), tagSize = dv.getUint16(ep + 2, true);
+          var tagId = cdv.getUint16(ep, true), tagSize = cdv.getUint16(ep + 2, true);
           if (tagId === 0x0001){
             var q = ep + 4;
-            if (uncompSize === 0xFFFFFFFF){ uncompSize = Number(dv.getBigUint64(q, true)); q += 8; }
-            if (compSize === 0xFFFFFFFF){ compSize = Number(dv.getBigUint64(q, true)); q += 8; }
-            if (localOff === 0xFFFFFFFF){ localOff = Number(dv.getBigUint64(q, true)); }
+            if (uncompSize === 0xFFFFFFFF){ uncompSize = Number(cdv.getBigUint64(q, true)); q += 8; }
+            if (compSize === 0xFFFFFFFF){ compSize = Number(cdv.getBigUint64(q, true)); q += 8; }
+            if (localOff === 0xFFFFFFFF){ localOff = Number(cdv.getBigUint64(q, true)); }
             break;
           }
           ep += 4 + tagSize;
         }
       }
       entries.push({
-        name: decodeZipName(new Uint8Array(buf, p + 46, nameLen)),
+        name: decodeZipName(new Uint8Array(cd, p + 46, nameLen)),
         method: method, compSize: compSize, uncompSize: uncompSize, localOff: localOff
       });
       p += 46 + nameLen + extraLen + commentLen;
     }
     return entries;
   }
-  function readZipEntryBytes(buf, entry){
-    var dv = new DataView(buf);
-    var lp = entry.localOff;
-    if (lp + 30 > buf.byteLength || dv.getUint32(lp, true) !== 0x04034b50)
-      return Promise.reject(new Error("zip 文件结构异常，换个文件再试。"));
-    var dataStart = lp + 30 + dv.getUint16(lp + 26, true) + dv.getUint16(lp + 28, true);
-    var comp = new Uint8Array(buf, dataStart, entry.compSize);
-    if (entry.method === 0) return Promise.resolve(comp.slice());
-    if (entry.method === 8){
-      if (typeof DecompressionStream === "undefined")
-        return Promise.reject(new Error("这个浏览器不支持直接解压。请先在「文件」App 里点开 zip 解压，再导入里面的 xml 文件。"));
-      var stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-      return new Response(stream).arrayBuffer().then(function(ab){ return new Uint8Array(ab); });
-    }
-    return Promise.reject(new Error("不支持的压缩格式，请先在「文件」App 里解压，再导入里面的 xml 文件。"));
+  function blobToStream(blob){
+    var offset = 0, CH = 524288;
+    return new ReadableStream({
+      pull: async function(controller){
+        if (offset >= blob.size){ controller.close(); return; }
+        var slice = blob.slice(offset, Math.min(blob.size, offset + CH));
+        offset += slice.size;
+        controller.enqueue(new Uint8Array(await slice.arrayBuffer()));
+      }
+    });
   }
-  function looksLikeHealthXml(text){
+  // 分块读取器：read() 每次返回一小块字节，读完返回 null
+  function makeChunkReader(blobSlice, method){
+    if (method !== 0 && method !== 8)
+      throw new Error("不支持的压缩格式，请先在「文件」App 里解压，再导入里面的 xml 文件。");
+    if (method === 8 && typeof DecompressionStream === "undefined")
+      throw new Error("这个浏览器不支持直接解压。请先在「文件」App 里点开 zip 解压，再导入里面的 xml 文件。");
+    var stream = blobSlice.stream ? blobSlice.stream() : blobToStream(blobSlice);
+    if (method === 8) stream = stream.pipeThrough(new DecompressionStream("deflate-raw"));
+    var reader = stream.getReader();
+    return {
+      read: async function(){ var r = await reader.read(); return r.done ? null : r.value; },
+      cancel: function(){
+        try { var p = reader.cancel(); if (p && p.catch) p.catch(function(){}); } catch (e) {}
+      }
+    };
+  }
+  async function openEntryReader(blob, entry){
+    var head = await blob.slice(entry.localOff, entry.localOff + 30).arrayBuffer();
+    var dv = new DataView(head);
+    if (head.byteLength < 30 || dv.getUint32(0, true) !== 0x04034b50)
+      throw new Error("zip 文件结构异常，换个文件再试。");
+    var dataStart = entry.localOff + 30 + dv.getUint16(26, true) + dv.getUint16(28, true);
+    return makeChunkReader(blob.slice(dataStart, dataStart + entry.compSize), entry.method);
+  }
+  function looksLikeHealthText(text){
     return text.indexOf("HealthData") !== -1 ||
            text.indexOf("<Record") !== -1 ||
            text.indexOf("<Workout") !== -1;
+  }
+  function fmtMB(bytes){
+    return (bytes / 1048576).toFixed(bytes >= 10485760 ? 0 : 1) + " MB";
+  }
+  function makeReporter(onProgress){
+    var last = 0;
+    return function(pct, stage, detail, force){
+      if (!onProgress) return;
+      var now = Date.now();
+      if (!force && now - last < 100) return;
+      last = now;
+      onProgress(Math.max(0, Math.min(100, Math.round(pct))), stage, detail || "");
+    };
+  }
+  // 流式解析一个 xml 字节流；不是健康数据返回 null
+  async function streamParse(reader, totalBytes, label, report){
+    // 先窥探开头一小段：临床文档 export_cda.xml 直接跳过，不必读完
+    var pending = [], pendingBytes = 0, eof = false;
+    while (pendingBytes < 131072 && !eof){
+      var c = await reader.read();
+      if (c === null) eof = true;
+      else { pending.push(c); pendingBytes += c.length; }
+    }
+    var peekDecoder = new TextDecoder("utf-8");
+    var peekText = "";
+    pending.forEach(function(chunk){ peekText += peekDecoder.decode(chunk, { stream:true }); });
+    var marker = looksLikeHealthText(peekText);
+    if (!marker && (eof || peekText.indexOf("ClinicalDocument") !== -1)){
+      reader.cancel();
+      return null;
+    }
+    peekText = "";
+    var parser = createHealthParser();
+    var doneBytes = 0;
+    async function feed(chunk){
+      doneBytes += chunk.length;
+      await parser.feedBytes(chunk);
+      var pct = totalBytes > 0 ? 5 + (doneBytes / totalBytes) * 92 : 50;
+      report(pct, "读取数据中",
+        label + "已读取 " + fmtMB(doneBytes) +
+        (totalBytes > 0 ? " / 共 " + fmtMB(totalBytes) : ""));
+    }
+    for (var i = 0; i < pending.length; i++) await feed(pending[i]);
+    pending = null;
+    while (!eof){
+      var chunk = await reader.read();
+      if (chunk === null) break;
+      await feed(chunk);
+    }
+    await parser.finish();
+    if (!marker && !parser.sawTag) return null;
+    return parser.yearsData;
   }
   function zipEntryListText(entries){
     var names = entries.map(function(e){ return e.name; }).filter(Boolean);
@@ -422,11 +704,21 @@
     var shown = names.slice(0, 30).join("\n· ");
     return "· " + shown + (names.length > 30 ? "\n· …还有 " + (names.length - 30) + " 个文件" : "");
   }
-  function extractXmlFromZip(buf, depth){
-    depth = depth || 0;
-    var entries;
-    try { entries = listZipEntries(buf); }
-    catch (err) { return Promise.reject(err); }
+  async function streamEntryToBlob(blob, entry, report){
+    var reader = await openEntryReader(blob, entry);
+    var parts = [], doneBytes = 0;
+    while (true){
+      var chunk = await reader.read();
+      if (chunk === null) break;
+      parts.push(chunk); doneBytes += chunk.length;
+      var pct = entry.uncompSize > 0 ? 5 + (doneBytes / entry.uncompSize) * 40 : 20;
+      report(pct, "解压中", "正在解压内层文件，已处理 " + fmtMB(doneBytes));
+    }
+    return new Blob(parts);
+  }
+  async function extractAndParseZip(blob, report, depth){
+    report(2, "解压中", "正在打开压缩包…", true);
+    var entries = await listZipEntries(blob);
     var files = entries.filter(function(e){
       return e.name && e.name.slice(-1) !== "/" &&
              e.name.indexOf("__MACOSX/") !== 0 &&
@@ -443,146 +735,49 @@
     var xmls = files.filter(function(e){ return /\.xml$/i.test(e.name); })
       .sort(function(a, b){ return score(a) - score(b) || b.uncompSize - a.uncompSize; })
       .slice(0, 8);
-    var idx = 0;
-    function tryNext(){
-      if (idx >= xmls.length) return tryNestedZip();
-      var entry = xmls[idx++];
-      return readZipEntryBytes(buf, entry).then(function(bytes){
-        var text = new TextDecoder("utf-8").decode(bytes).replace(/^\uFEFF/, "");
-        if (looksLikeHealthXml(text)) return text;
-        return tryNext();
-      }, function(err){
-        // 单个条目解不开就试下一个；全都失败时把最后的错误抛出去
-        if (idx < xmls.length) return tryNext();
-        throw err;
-      });
+    var lastErr = null, threw = 0;
+    for (var i = 0; i < xmls.length; i++){
+      var entry = xmls[i];
+      var name = entry.name.split("/").pop();
+      report(4, "解压中", "正在解压 " + name + "…", true);
+      try {
+        var reader = await openEntryReader(blob, entry);
+        var result = await streamParse(reader, entry.uncompSize, name + " · ", report);
+        if (result) return result;
+      } catch (err){ threw++; lastErr = err; }
     }
-    function tryNestedZip(){
-      if (depth >= 2) return notFound();
+    if (depth < 2){
       var zips = files.filter(function(e){ return /\.zip$/i.test(e.name); })
         .sort(function(a, b){ return b.uncompSize - a.uncompSize; });
-      if (!zips.length) return notFound();
-      var zi = 0;
-      function tryZip(){
-        if (zi >= zips.length) return notFound();
-        return readZipEntryBytes(buf, zips[zi++]).then(function(bytes){
-          return extractXmlFromZip(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), depth + 1);
-        }).catch(function(){ return tryZip(); });
+      for (var j = 0; j < zips.length; j++){
+        try {
+          var inner = await streamEntryToBlob(blob, zips[j], report);
+          return await extractAndParseZip(inner, report, depth + 1);
+        } catch (err){ if (!lastErr) lastErr = err; }
       }
-      return tryZip();
     }
-    function notFound(){
-      throw new Error(
-        "这个 zip 里没找到健康数据。\n包里实际有这些文件：\n" + zipEntryListText(entries) +
-        "\n请确认导出的是健康 App 里的「导出所有健康数据」，" +
-        "或者先在「文件」App 里解压，再导入里面的 xml 文件。");
-    }
-    return tryNext();
+    if (xmls.length > 0 && threw === xmls.length && lastErr) throw lastErr;
+    throw new Error(
+      "这个 zip 里没找到健康数据。\n包里实际有这些文件：\n" + zipEntryListText(entries) +
+      "\n请确认导出的是健康 App 里的「导出所有健康数据」，" +
+      "或者先在「文件」App 里解压，再导入里面的 xml 文件。");
   }
-
-  /* ---------- 解析 ---------- */
-  var WORKOUT_NAMES = {
-    TraditionalStrengthTraining:"力量训练", FunctionalStrengthTraining:"功能性力量",
-    Running:"跑步", Walking:"步行", Cycling:"骑行", Swimming:"游泳", Yoga:"瑜伽",
-    HighIntensityIntervalTraining:"高强度间歇", CoreTraining:"核心训练",
-    Elliptical:"椭圆机", Rowing:"划船", StairClimbing:"爬楼梯", Hiking:"徒步",
-    Dance:"舞蹈", Pilates:"普拉提", Cooldown:"放松整理", Flexibility:"柔韧拉伸",
-    MixedCardio:"混合有氧", JumpRope:"跳绳", Badminton:"羽毛球", TableTennis:"乒乓球",
-    Basketball:"篮球", Soccer:"足球", Tennis:"网球", Boxing:"拳击",
-    MartialArts:"武术格斗", Barre:"芭杆", TaiChi:"太极", MindAndBody:"身心训练",
-    PreparationAndRecovery:"热身恢复", Other:"其他训练"
-  };
-  function attr(tag, name){
-    var m = tag.match(new RegExp(name + '="([^"]*)"'));
-    return m ? m[1] : "";
+  // 入口：按文件头判断 zip / xml，全程流式，返回按年统计量
+  async function parseHealthFile(blob, fileName, onProgress){
+    var report = makeReporter(onProgress);
+    report(1, "解压中", "正在打开文件…", true);
+    var head = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+    var isZip = head[0] === 0x50 && head[1] === 0x4B &&
+                (head[2] === 3 || head[2] === 5 || head[2] === 7);
+    if (isZip) return extractAndParseZip(blob, report, 0);
+    report(4, "读取数据中", "正在读取 " + (fileName || "xml 文件") + "…", true);
+    var result = await streamParse(makeChunkReader(blob, 0), blob.size, "", report);
+    if (!result)
+      throw new Error("这个文件里没有健康数据（选的是「" + fileName +
+        "」）。请导入健康 App「导出所有健康数据」得到的 zip，或解压后的 xml 文件。");
+    return result;
   }
-  function newYear(){
-    return {
-      stepsBySource:{}, distBySource:{}, flightsBySource:{},
-      stepsByDay:{}, sleepBySourceDay:{},
-      rhrSum:0, rhrCount:0,
-      workouts:0, workoutMin:0, monthWorkouts:new Array(12).fill(0),
-      types:{}, morning:0, longestMin:0, activeDays:{}
-    };
-  }
-  var yearsData = {};   // year -> agg
-  var currentYear = null;
-
-  function parseXml(text, done){
-    yearsData = {};
-    var re = /<(Record|Workout)\b[^>]*>/g;
-    var total = text.length, m, processed = 0;
-    function step(){
-      var n = 0;
-      while (n < 30000 && (m = re.exec(text)) !== null){
-        n++; processed = m.index;
-        var tag = m[0];
-        if (m[1] === "Workout"){
-          var sd = attr(tag, "startDate");
-          var y = parseInt(sd.slice(0,4), 10); if (!y) continue;
-          var Y = yearsData[y] || (yearsData[y] = newYear());
-          var dur = parseFloat(attr(tag, "duration")) || 0;
-          var unit = attr(tag, "durationUnit");
-          var mins = unit === "hr" ? dur * 60 : unit === "sec" ? dur / 60 : dur;
-          Y.workouts++; Y.workoutMin += mins;
-          var mo = parseInt(sd.slice(5,7), 10) - 1;
-          if (mo >= 0 && mo < 12) Y.monthWorkouts[mo]++;
-          var type = attr(tag, "workoutActivityType").replace("HKWorkoutActivityType", "");
-          var tname = WORKOUT_NAMES[type] || type || "其他训练";
-          Y.types[tname] = (Y.types[tname] || 0) + 1;
-          var hour = parseInt(sd.slice(11,13), 10);
-          if (hour >= 5 && hour < 10) Y.morning++;
-          if (mins > Y.longestMin) Y.longestMin = mins;
-          Y.activeDays[sd.slice(0,10)] = 1;
-          continue;
-        }
-        // Record：只处理关心的类型
-        var typeAttr = attr(tag, "type");
-        var kind = null;
-        if (typeAttr === "HKQuantityTypeIdentifierStepCount") kind = "steps";
-        else if (typeAttr === "HKQuantityTypeIdentifierDistanceWalkingRunning") kind = "dist";
-        else if (typeAttr === "HKQuantityTypeIdentifierFlightsClimbed") kind = "flights";
-        else if (typeAttr === "HKQuantityTypeIdentifierRestingHeartRate") kind = "rhr";
-        else if (typeAttr === "HKCategoryTypeIdentifierSleepAnalysis") kind = "sleep";
-        else continue;
-        var sDate = attr(tag, "startDate");
-        var yy = parseInt(sDate.slice(0,4), 10); if (!yy) continue;
-        var A = yearsData[yy] || (yearsData[yy] = newYear());
-        var src = attr(tag, "sourceName") || "未知来源";
-        if (kind === "sleep"){
-          var val = attr(tag, "value");
-          if (val.indexOf("Asleep") === -1) continue; // 只算睡着，排除躺床/清醒
-          var eDate = attr(tag, "endDate");
-          var t0 = Date.parse(sDate.replace(" ", "T").replace(/ ([+-]\d{2})(\d{2})$/, "$1:$2"));
-          var t1 = Date.parse(eDate.replace(" ", "T").replace(/ ([+-]\d{2})(\d{2})$/, "$1:$2"));
-          if (isNaN(t0) || isNaN(t1) || t1 <= t0) continue;
-          var dayKey = eDate.slice(0,10);
-          var bySrc = A.sleepBySourceDay[src] || (A.sleepBySourceDay[src] = {});
-          bySrc[dayKey] = (bySrc[dayKey] || 0) + (t1 - t0) / 3600000;
-          continue;
-        }
-        var v = parseFloat(attr(tag, "value"));
-        if (isNaN(v)) continue;
-        if (kind === "steps"){
-          A.stepsBySource[src] = (A.stepsBySource[src] || 0) + v;
-          var dk = src + "|" + sDate.slice(0,10);
-          A.stepsByDay[dk] = (A.stepsByDay[dk] || 0) + v;
-        } else if (kind === "dist"){
-          var u = attr(tag, "unit");
-          var km = u === "mi" ? v * 1.60934 : u === "m" ? v / 1000 : v;
-          A.distBySource[src] = (A.distBySource[src] || 0) + km;
-        } else if (kind === "flights"){
-          A.flightsBySource[src] = (A.flightsBySource[src] || 0) + v;
-        } else if (kind === "rhr"){
-          A.rhrSum += v; A.rhrCount++;
-        }
-      }
-      setProgress(Math.min(99, Math.round(processed / total * 100)), "正在本地解析你的健康数据…");
-      if (m !== null){ setTimeout(step, 0); }
-      else { setProgress(100, "解析完成"); done(); }
-    }
-    step();
-  }
+  // __CORE_END__
 
   function bestSource(map){
     var best = null, bestVal = -1;
@@ -712,46 +907,51 @@
     report.scrollIntoView({ behavior:"smooth", block:"start" });
   }
 
-  /* ---------- 导入文件 ---------- */
-  document.getElementById("fileInput").addEventListener("change", function(e){
+  /* ---------- 导入文件（流式解析，进度条显示阶段+百分比） ---------- */
+  var importing = false;
+  document.getElementById("fileInput").addEventListener("change", async function(e){
     var file = e.target.files && e.target.files[0];
     e.target.value = "";
-    if (!file) return;
+    if (!file || importing) return;
+    importing = true;
+    var input = document.getElementById("fileInput");
+    var drop = document.querySelector(".drop");
+    input.disabled = true;
+    drop.classList.add("disabled");
     hideErr();
-    setProgress(3, "正在读取文件…");
-    // 不看文件名和类型，按文件头判断：PK 开头是 zip，否则当 xml 文本读
-    var read = file.arrayBuffer().then(function(buf){
-      var head = new Uint8Array(buf.slice(0, 4));
-      var isZip = head[0] === 0x50 && head[1] === 0x4B && (head[2] === 3 || head[2] === 5 || head[2] === 7);
-      if (isZip) return extractXmlFromZip(buf);
-      return new TextDecoder("utf-8").decode(new Uint8Array(buf)).replace(/^\uFEFF/, "");
-    });
-    read.then(function(text){
-      if (!text || !looksLikeHealthXml(text))
-        throw new Error("这个文件里没有健康数据（选的是「" + file.name + "」）。请导入健康 App「导出所有健康数据」得到的 zip，或解压后的 xml 文件。");
-      setProgress(8, "正在本地解析你的健康数据…");
-      parseXml(text, function(){
-        endProgress();
-        var years = Object.keys(yearsData).map(Number).sort(function(a,b){ return b - a; });
-        if (!years.length){ showErr("没解析到可用数据，确认一下导出的是「所有健康数据」。"); return; }
-        var pick = document.getElementById("yearPick");
-        pick.innerHTML = "";
-        years.forEach(function(y){
-          var b = document.createElement("button");
-          b.type = "button"; b.textContent = y + " 年"; b.dataset.year = y;
-          b.addEventListener("click", function(){ renderReport(y); });
-          pick.appendChild(b);
-        });
-        // 默认选训练最多的年份
-        var def = years.slice().sort(function(a,b){
-          return (yearsData[b].workouts || 0) - (yearsData[a].workouts || 0);
-        })[0];
-        renderReport(def);
+    setProgress(1, "解压中", "正在打开文件…");
+    progress.scrollIntoView({ behavior:"smooth", block:"nearest" });
+    try {
+      // 不看文件名和类型，按文件头判断；全程分块流式，内存恒定
+      yearsData = await parseHealthFile(file, file.name, setProgress);
+      var years = Object.keys(yearsData).map(Number).sort(function(a,b){ return b - a; });
+      if (!years.length) throw new Error("没解析到可用数据，确认一下导出的是「所有健康数据」。");
+      setProgress(99, "生成报告中", "正在整理你的年度数据…");
+      await new Promise(function(r){ setTimeout(r, 60); });  // 让进度条先画出来
+      var pick = document.getElementById("yearPick");
+      pick.innerHTML = "";
+      years.forEach(function(y){
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = y + " 年"; b.dataset.year = y;
+        b.addEventListener("click", function(){ renderReport(y); });
+        pick.appendChild(b);
       });
-    }).catch(function(err){
+      // 默认选训练最多的年份
+      var def = years.slice().sort(function(a,b){
+        return (yearsData[b].workouts || 0) - (yearsData[a].workouts || 0);
+      })[0];
+      renderReport(def);
+      setProgress(100, "生成报告中", "报告已生成");
+      await new Promise(function(r){ setTimeout(r, 600); });
+      endProgress();
+    } catch (err){
       endProgress();
       showErr(err && err.message ? err.message : "读取失败，换个文件再试一次。");
-    });
+    } finally {
+      importing = false;
+      input.disabled = false;
+      drop.classList.remove("disabled");
+    }
   });
 
   document.getElementById("again").addEventListener("click", function(){
