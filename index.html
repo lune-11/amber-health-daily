@@ -89,47 +89,66 @@
   }
   .slide .inner{width:100%;max-width:470px;display:flex;flex-direction:column;align-items:center}
   .slide .inner.left{align-items:stretch;text-align:left}
-  /* 糖果图形 */
-  .art{position:relative;width:196px;height:196px;flex:none;margin-bottom:8px;animation:floaty 4.2s ease-in-out infinite}
-  .art.small{width:158px;height:158px}
-  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-  .shape{position:absolute;inset:8px;filter:drop-shadow(0 22px 26px var(--glow,rgba(242,120,159,.35)))}
-  .shape.ring{
-    border:37px solid transparent;border-radius:50%;transform:rotate(-14deg) scaleY(.94);
-    background:linear-gradient(140deg,var(--g1),var(--g2) 62%,var(--g3,var(--g2))) border-box;
-    -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
-    -webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);mask-composite:exclude;
-  }
-  .shape.ring.r2{inset:52px -6px -14px 62px;border-width:31px}
-  .shape.ring.r1{inset:-4px 52px 44px -8px;border-width:31px}
-  .shape.star{
-    background:linear-gradient(150deg,var(--g1),var(--g2) 58%,var(--g3,var(--g2)));
-    clip-path:polygon(50% 0%,63% 34%,98% 35%,70% 57%,80% 92%,50% 71%,20% 92%,30% 57%,2% 35%,37% 34%);
-    transform:rotate(7deg);
-  }
-  .shape.moon{
-    background:linear-gradient(150deg,var(--g1),var(--g2) 65%,var(--g3,var(--g2)));border-radius:50%;
-    -webkit-mask:radial-gradient(circle at 72% 30%,transparent 57%,#000 58.5%);
-    mask:radial-gradient(circle at 72% 30%,transparent 57%,#000 58.5%);
-    transform:rotate(-16deg);
-  }
-  .shape.heart{
-    inset:56px;background:linear-gradient(145deg,var(--g1),var(--g2) 62%,var(--g3,var(--g2)));
-    transform:translate(13px,9px) rotate(45deg);border-radius:20px;
-  }
-  .shape.heart::before,.shape.heart::after{
-    content:"";position:absolute;width:100%;height:100%;border-radius:50%;background:var(--g2);
-  }
-  .shape.heart::before{left:-52%;top:0}
-  .shape.heart::after{left:0;top:-52%}
-  .art .shine{
-    position:absolute;left:24%;top:14%;width:27%;height:12%;border-radius:50%;
-    background:rgba(255,255,255,.55);filter:blur(9px);transform:rotate(-24deg);pointer-events:none;
-  }
-  .art .spark{position:absolute;color:var(--c,var(--accent));font-size:21px;line-height:1;animation:twinkle 2.4s ease-in-out infinite}
-  .art .spark.s1{right:2px;top:26px}
-  .art .spark.s2{left:4px;bottom:34px;font-size:15px;animation-delay:1.1s}
-  @keyframes twinkle{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+  /* 运动可爱小人（手绘 SVG + 循环小动画） */
+  .art{position:relative;width:196px;height:196px;flex:none;margin-bottom:6px}
+  .art.small{width:128px;height:128px;margin-bottom:0}
+  .art.sticker{position:absolute;left:14px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);
+    width:86px;height:86px;margin:0;z-index:5;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(60,40,80,.16))}
+  .mascot-anim{display:block;width:100%;height:100%;overflow:visible}
+  .art .spark{position:absolute;color:var(--c,var(--accent));font-size:20px;line-height:1;animation:twinkle 2.4s ease-in-out infinite;pointer-events:none}
+  .art .spark.s1{right:0;top:22px}
+  .art .spark.s2{left:2px;bottom:36px;font-size:13px;animation-delay:1.1s}
+  @keyframes twinkle{0%,100%{opacity:.4;transform:scale(.75) rotate(0deg)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
+  /* 只让当前页的小人动，省电不卡 */
+  .slide .mascot-anim *,.slide .art .spark{animation-play-state:paused}
+  .slide.active .mascot-anim *,.slide.active .art .spark{animation-play-state:running}
+  .m-bob{animation:mBob 1s ease-in-out infinite}
+  .m-bob-d{animation:mBob 1s ease-in-out -.5s infinite}
+  @keyframes mBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .m-runbob{animation:mRunBob .55s ease-in-out infinite;transform-box:view-box;transform-origin:100px 170px}
+  @keyframes mRunBob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(-5deg)}}
+  .m-jump{animation:mJump 1.15s ease-in-out infinite;transform-box:view-box;transform-origin:100px 172px}
+  @keyframes mJump{0%,100%{transform:translateY(0) scale(1.04,.94)}35%{transform:translateY(-20px) scale(.97,1.04)}55%{transform:translateY(-23px) scale(1,1)}78%{transform:translateY(0) scale(1.05,.93)}}
+  .m-sway{animation:mSway 2.6s ease-in-out infinite;transform-box:view-box;transform-origin:100px 172px}
+  @keyframes mSway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+  .m-breathe{animation:mBreathe 2.8s ease-in-out infinite;transform-box:view-box;transform-origin:100px 160px}
+  @keyframes mBreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.045)}}
+  .m-wave{animation:mWave .8s ease-in-out infinite alternate;transform-box:view-box}
+  @keyframes mWave{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+  .m-swing-a{animation:mSwing .8s ease-in-out infinite alternate;transform-box:view-box}
+  .m-swing-b{animation:mSwing .8s ease-in-out -.8s infinite alternate;transform-box:view-box}
+  @keyframes mSwing{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
+  .m-swing-fast-a{animation:mSwing .42s ease-in-out infinite alternate;transform-box:view-box}
+  .m-swing-fast-b{animation:mSwing .42s ease-in-out -.42s infinite alternate;transform-box:view-box}
+  .m-lift{animation:mLift 1.1s ease-in-out infinite}
+  @keyframes mLift{0%,100%{transform:translateY(5px)}45%,60%{transform:translateY(-11px)}}
+  .m-squat{animation:mSquat 1.1s ease-in-out infinite;transform-box:view-box;transform-origin:100px 172px}
+  @keyframes mSquat{0%,100%{transform:scale(1.03,.95)}45%,60%{transform:scale(.98,1.03)}}
+  .m-blink{animation:mBlink 3.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes mBlink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.08)}}
+  .m-float1{animation:mFloat 2.2s ease-in-out infinite}
+  .m-float2{animation:mFloat 2.2s ease-in-out -1.1s infinite}
+  @keyframes mFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  .m-zzz{animation:mZzz 2.7s ease-in-out infinite;opacity:0}
+  .m-zzz.z2{animation-delay:.9s}.m-zzz.z3{animation-delay:1.8s}
+  @keyframes mZzz{0%{transform:translate(0,6px);opacity:0}30%{opacity:1}100%{transform:translate(14px,-26px);opacity:0}}
+  .m-confetti{animation:mConfetti 1.6s ease-in-out infinite}
+  .m-confetti.c2{animation-delay:.5s}.m-confetti.c3{animation-delay:1s}
+  @keyframes mConfetti{0%,100%{transform:translateY(0) rotate(0deg);opacity:.95}50%{transform:translateY(12px) rotate(50deg);opacity:.55}}
+  .m-sweat{animation:mSweat 1.1s ease-in infinite;opacity:0}
+  @keyframes mSweat{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(20px);opacity:0}}
+  .m-dash{animation:mDash .55s ease-in-out infinite}
+  .m-dash.d2{animation-delay:.18s}.m-dash.d3{animation-delay:.36s}
+  @keyframes mDash{0%,100%{transform:translateX(0);opacity:.25}50%{transform:translateX(-9px);opacity:.9}}
+  .m-step-print{animation:mPrint 1.6s ease-in-out infinite}
+  .m-step-print.p2{animation-delay:.8s}
+  @keyframes mPrint{0%,100%{opacity:.15}50%{opacity:.75}}
+  .m-spin-slow{animation:mSpin 9s linear infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes mSpin{to{transform:rotate(360deg)}}
+  .m-pulse{animation:mPulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes mPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+  .m-flutter{animation:mFlutter .7s ease-in-out infinite alternate;transform-box:view-box}
+  @keyframes mFlutter{from{transform:rotate(-7deg)}to{transform:rotate(10deg)}}
   /* 年鉴文字 */
   .label{font-size:14.5px;font-weight:800;letter-spacing:5px;color:var(--c,var(--accent));margin:10px 0 12px;text-indent:5px}
   .slide h2{font-size:clamp(29px,7.6vw,38px);line-height:1.3;margin:0;font-weight:800;letter-spacing:.5px}
@@ -156,7 +175,7 @@
   .btn.ghost{background:#fff;color:var(--accent);border:2px solid var(--accent2);box-shadow:none}
   .cover-actions{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:26px;width:100%}
   .cover-actions .btn{width:min(320px,100%)}
-  .slide.cover-slide .art{width:150px;height:150px;margin-bottom:2px}
+  .slide.cover-slide .art{width:162px;height:162px;margin-bottom:0}
   .slide.cover-slide .cover-actions{margin-top:18px}
   .slide.cover-slide .theme-row{margin-top:16px;max-width:340px}
   .swipe-hint{margin-top:14px;color:#b9b9c4;font-size:13px;letter-spacing:2px;animation:hint 1.9s ease-in-out infinite}
@@ -250,10 +269,7 @@
   /* 结尾小爱心 */
   .buddy-wrap{position:relative;display:inline-block}
   .buddy{border:none;background:none;padding:6px}
-  .buddy svg{display:block;width:138px;height:138px}
-  .buddy .body-shape{fill:var(--accent)}
-  .buddy .cheek{fill:var(--accent2);opacity:.9}
-  .buddy-idle svg{animation:floaty 3.2s ease-in-out infinite}
+  .buddy svg{display:block;width:156px;height:156px;overflow:visible}
   .buddy.bounce svg{animation:bounce .65s cubic-bezier(.2,.9,.3,1.4)}
   @keyframes bounce{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-26px) scale(.96,1.05) rotate(-4deg)}
     55%{transform:translateY(0) scale(1.1,.88)}75%{transform:translateY(-10px) scale(.98,1.02) rotate(3deg)}100%{transform:translateY(0) scale(1,1)}}
@@ -315,7 +331,13 @@
   .bg-btn:active{transform:scale(.97)}
   .slide.blackgold .theme-row{justify-content:flex-start;margin-top:18px}
   .slide.blackgold .theme-name,.slide.blackgold .theme-row .t-lab{color:#8e93a3}
-  .bg-heart{border:none;background:none;color:#e3b866;font-size:26px;padding:6px 2px;line-height:1}
+  .bg-heart{border:none;background:none;padding:0;line-height:1;width:58px;height:58px;flex:none}
+  .bg-heart svg{width:100%;height:100%}
+  .bg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .bg-mascot{width:80px;height:80px;flex:none;margin:-6px -4px -10px 0}
+  .bg-head>div:first-child{flex:1;min-width:0}
+  .bg-head .bg-title{font-size:clamp(26px,7.2vw,34px)}
+  .bg-head .bg-label{font-size:12.5px;letter-spacing:1.8px}
   .bg-heart.bounce{animation:bounce .65s cubic-bezier(.2,.9,.3,1.4)}
   /* ---------- 导入弹层 ---------- */
   .sheet-mask{
@@ -344,8 +366,8 @@
     padding:28px 18px;text-align:center;cursor:pointer}
   .drop:active{transform:scale(.99)}
   .drop.disabled{opacity:.55;pointer-events:none}
-  .drop .icon{font-size:40px;line-height:1;color:var(--accent);margin-bottom:10px;animation:heartbeat 1.8s ease-in-out infinite}
-  @keyframes heartbeat{0%,100%{transform:scale(1)}18%{transform:scale(1.16)}36%{transform:scale(1)}54%{transform:scale(1.1)}}
+  .drop .icon{line-height:1;margin:0 auto 6px;width:92px;height:92px}
+  .drop .icon svg{width:100%;height:100%}
   .drop .big2{font-size:18.5px;font-weight:800;margin:0 0 6px;color:#3d3d47}
   .drop .small{font-size:13.5px;color:var(--muted);margin:0;line-height:1.7}
   input[type="file"]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
@@ -373,7 +395,7 @@
     .bars{height:132px}
   }
   @media (prefers-reduced-motion:reduce){
-    .art,.art .spark,.swipe-hint,.drop .icon,.bar-fill,.buddy-idle svg{animation:none!important}
+    .mascot-anim *,.art .spark,.swipe-hint,.bar-fill,.buddy.bounce svg,.bg-heart.bounce{animation:none!important}
     .progress-line i,.bar-fill,.bg-bars .b{transition:none}
   }
 </style>
@@ -414,7 +436,7 @@
         <li>选择<b>「存储到文件」</b>存好，再回到这里点下面导入。zip 直接选就行，不用解压；解压后的 xml 也可以。</li>
       </ol>
       <label class="drop" id="drop" for="fileInput">
-        <div class="icon" aria-hidden="true">♥</div>
+        <div class="icon" id="dropIcon" aria-hidden="true"></div>
         <p class="big2">点这里导入健康数据</p>
         <p class="small">支持健康 App 导出的 zip（不用解压），或解压后的 xml<br>文件很大也没关系，会分块慢慢读<br>导入时别关页面、别锁屏</p>
       </label>
@@ -1209,24 +1231,220 @@
     return '<span class="count" data-to="'+value+'" data-dec="'+(dec||0)+'">'+
       (dec?value.toFixed(dec):fmt(value))+"</span>";
   }
-  var artHeartSeq=0;
-  function art(kind,g1,g2,g3,small){
-    var shapes="";
-    if (kind==="ring") shapes='<div class="shape ring"></div>';
-    else if (kind==="rings") shapes='<div class="shape ring r1"></div><div class="shape ring r2"></div>';
-    else if (kind==="star") shapes='<div class="shape star"></div>';
-    else if (kind==="moon") shapes='<div class="shape moon"></div>';
-    else if (kind==="heart"){
-      var hid="hg"+(++artHeartSeq);
-      shapes='<svg class="shape" viewBox="0 0 120 120" aria-hidden="true"><defs>'+
-        '<linearGradient id="'+hid+'" x1="0" y1="0" x2="1" y2="1">'+
-        '<stop offset="0" style="stop-color:var(--g1)"/><stop offset=".62" style="stop-color:var(--g2)"/>'+
-        '<stop offset="1" style="stop-color:var(--g3)"/></linearGradient></defs>'+
-        '<path fill="url(#'+hid+')" d="M60 106 C26 82 12 61 12 40 C12 21 26 9 42 9 C51 9 58 14 60 21 C62 14 69 9 78 9 C94 9 108 21 108 40 C108 61 94 82 60 106 Z"/></svg>';
+  /* ---------- 运动可爱小人：手绘 SVG，每页一个动作 ---------- */
+  var MASCOT_LOOK={
+    wave:["#ffe0bd","#6b4226"],walk:["#ffd9b3","#3d2c29"],run:["#ffe0bd","#6b4226"],
+    jump:["#ffe3c2","#8a4b2a"],dumbbell:["#f2c49b","#2f2a33"],sleep:["#ffe0bd","#5a3a28"],
+    duo:["#ffe0bd","#3d2c29"],stretch:["#ffd9b3","#7a3b2e"],season:["#ffe0bd","#4a3226"],
+    count:["#f7cf9f","#333333"],crown:["#ffe3c2","#6b4226"],trophy:["#ffd9b3","#2f2a33"],
+    stamp:["#ffe0bd","#8a4b2a"],chart:["#f2c49b","#3d2c29"],hug:["#ffe3c2","#7a3b2e"],
+    sprout:["#ffd9b3","#4a3226"]
+  };
+  function mHead(face,hairStyle,skin,hair,g2,g3){
+    var eyes,mouth="";
+    if(face==="happy") eyes='<path d="M77 68 Q85 59 93 68M107 68 Q115 59 123 68" stroke="#33303a" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    else if(face==="cool") eyes='<g><rect x="70" y="56" width="25" height="15" rx="7" fill="#2b2b33"/><rect x="105" y="56" width="25" height="15" rx="7" fill="#2b2b33"/><path d="M95 61 H105M70 60 L62 56M130 60 L138 56" stroke="#2b2b33" stroke-width="4" stroke-linecap="round"/><path d="M75 60 l7 7M110 60 l7 7" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".65"/></g>';
+    else eyes='<g class="m-blink"><circle cx="85" cy="65" r="4.6" fill="#33303a"/><circle cx="115" cy="65" r="4.6" fill="#33303a"/>'+
+      '<circle cx="86.6" cy="63.4" r="1.6" fill="#fff"/><circle cx="116.6" cy="63.4" r="1.6" fill="#fff"/></g>';
+    if(face==="effort"){
+      eyes+='<path d="M76 53 L93 58M124 53 L107 58" stroke="#33303a" stroke-width="3.6" stroke-linecap="round"/>';
+      mouth='<ellipse cx="100" cy="80" rx="6" ry="7.5" fill="#a44a3a"/><ellipse cx="100" cy="84" rx="4" ry="3" fill="#ff9eb5"/>';
+    } else if(face==="open"||face==="happy"){
+      mouth='<path d="M89 75 Q100 90 111 75 Q100 81 89 75Z" fill="#a44a3a"/><path d="M93 81 Q100 86 107 81 Q100 84 93 81Z" fill="#ff9eb5"/>';
+    } else if(face==="cool"){
+      mouth='<path d="M91 79 Q102 85 110 77" stroke="#33303a" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
+    } else {
+      mouth='<path d="M91 76 Q100 84 109 76" stroke="#33303a" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
     }
-    return '<div class="art'+(small?" small":"")+'" aria-hidden="true" style="--g1:'+g1+';--g2:'+g2+';--g3:'+(g3||g2)+
-      ';--glow:'+g2+'59">'+shapes+'<span class="shine"></span>'+
-      '<span class="spark s1">✦</span><span class="spark s2">✦</span></div>';
+    var hairTop='<path d="M61 66 C57 34 77 21 100 21 C123 21 143 34 139 66 C131 47 118 39 100 39 C82 39 69 47 61 66Z" fill="'+hair+'"/>';
+    var extra="",front="";
+    if(hairStyle==="bun") extra='<circle cx="100" cy="20" r="13" fill="'+hair+'"/><circle cx="100" cy="20" r="5" fill="'+g2+'"/>';
+    else if(hairStyle==="buns") extra='<circle cx="63" cy="33" r="12.5" fill="'+hair+'"/><circle cx="137" cy="33" r="12.5" fill="'+hair+'"/>'+
+      '<circle cx="63" cy="33" r="4.5" fill="'+g2+'"/><circle cx="137" cy="33" r="4.5" fill="'+g2+'"/>';
+    else if(hairStyle==="cap"){
+      hairTop='<path d="M62 52 C64 30 82 20 100 20 C118 20 136 30 138 52Z" fill="'+g3+'"/>'+
+        '<ellipse cx="100" cy="52" rx="46" ry="8" fill="'+g2+'"/><circle cx="100" cy="21" r="5" fill="'+g2+'"/>';
+    } else if(hairStyle==="band"){
+      front='<path d="M62 48 Q100 31 138 48 L138 59 Q100 42 62 59Z" fill="'+g3+'"/>'+
+        '<g class="m-flutter" style="transform-origin:137px 52px"><path d="M137 50 q14 2 16 14 q-10 1 -16 -5Z" fill="'+g2+'"/></g>';
+    } else if(hairStyle==="crown"){
+      front='<g class="m-float1"><path d="M76 30 L84 8 L96 24 L100 4 L104 24 L116 8 L124 30Z" fill="#ffbe3c" stroke="#e08a00" stroke-width="2.5" stroke-linejoin="round"/>'+
+        '<circle cx="84" cy="7" r="4" fill="#ffbe3c"/><circle cx="100" cy="3" r="4.5" fill="#ffbe3c"/><circle cx="116" cy="7" r="4" fill="#ffbe3c"/>'+
+        '<circle cx="100" cy="22" r="4" fill="#f2789f"/></g>';
+    }
+    return extra+'<circle cx="62" cy="66" r="8" fill="'+skin+'"/><circle cx="138" cy="66" r="8" fill="'+skin+'"/>'+
+      '<circle cx="100" cy="62" r="39" fill="'+skin+'"/>'+hairTop+front+
+      '<ellipse cx="73" cy="77" rx="7.5" ry="4.6" fill="#ff9eb5" opacity=".7"/>'+
+      '<ellipse cx="127" cy="77" rx="7.5" ry="4.6" fill="#ff9eb5" opacity=".7"/>'+eyes+mouth;
+  }
+  function mArm(side,pose,skin,g3){
+    var sx=side<0?74:126, X=function(x){return side<0?x:200-x;};
+    if(pose==="dumbbell"){
+      var cx=X(46);
+      return '<g class="m-lift"><path d="M'+sx+' 106 L'+X(56)+' 116 L'+cx+' 92" stroke="'+skin+
+        '" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+
+        '<circle cx="'+sx+'" cy="105" r="10.5" fill="'+g3+'"/>'+
+        '<rect x="'+(cx-19)+'" y="72" width="10" height="32" rx="4.5" fill="#3d3d47"/>'+
+        '<rect x="'+(cx+9)+'" y="72" width="10" height="32" rx="4.5" fill="#3d3d47"/>'+
+        '<path d="M'+(cx-14)+' 88 H'+(cx+14)+'" stroke="#55555f" stroke-width="6" stroke-linecap="round"/>'+
+        '<circle cx="'+cx+'" cy="89" r="7" fill="'+skin+'"/></g>';
+    }
+    var ends={down:[54,132],wave:[48,76],up:[48,74],open:[42,108],point:[46,88],hold:[87,134],trophy:[68,58],swing:[54,132],swingfast:[54,132]};
+    var e=ends[pose]||ends.down, hx=X(e[0]), hy=e[1];
+    var cls="",style="";
+    if(pose==="wave"){cls=' class="m-wave"';style=' style="transform-origin:'+sx+'px 106px"';}
+    if(pose==="swing"||pose==="swingfast"){
+      var fast=pose==="swingfast";
+      cls=' class="'+(fast?"m-swing-fast-":"m-swing-")+((side<0)===fast?"a":"b")+'"';
+      style=' style="transform-origin:'+sx+'px 106px"';
+    }
+    return '<g'+cls+style+'><path d="M'+sx+' 106 L'+hx+' '+hy+'" stroke="'+skin+
+      '" stroke-width="12" stroke-linecap="round"/><circle cx="'+sx+'" cy="105" r="10.5" fill="'+g3+'"/>'+
+      '<circle cx="'+hx+'" cy="'+hy+'" r="7.5" fill="'+skin+'"/></g>';
+  }
+  function mLegs(pose,g2,g3){
+    var shoe=function(x,y){return '<ellipse cx="'+x+'" cy="'+y+'" rx="13" ry="7" fill="#ffffff"/>'+
+      '<path d="M'+(x-12)+' '+(y+3)+' H'+(x+12)+'" stroke="'+g2+'" stroke-width="4" stroke-linecap="round"/>';};
+    if(pose==="jump")
+      return '<path d="M90 140 L74 152 L86 164M110 140 L126 152 L114 164" stroke="'+g3+
+        '" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+shoe(86,168)+shoe(114,168);
+    if(pose==="step")
+      return '<path d="M90 140 L86 166" stroke="'+g3+'" stroke-width="13" stroke-linecap="round"/>'+shoe(84,170)+
+        '<path d="M110 140 L128 140 L132 154" stroke="'+g3+'" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+shoe(134,158);
+    if(pose==="walk"||pose==="run"){
+      var fast=pose==="run", c1=fast?"m-swing-fast-a":"m-swing-b", c2=fast?"m-swing-fast-b":"m-swing-a";
+      return '<g class="'+c1+'" style="transform-origin:90px 140px"><path d="M90 140 L82 166" stroke="'+g3+
+        '" stroke-width="13" stroke-linecap="round"/>'+shoe(80,170)+'</g>'+
+        '<g class="'+c2+'" style="transform-origin:110px 140px"><path d="M110 140 L118 166" stroke="'+g3+
+        '" stroke-width="13" stroke-linecap="round"/>'+shoe(120,170)+'</g>';
+    }
+    return '<path d="M90 140 L86 166M110 140 L114 166" stroke="'+g3+'" stroke-width="13" stroke-linecap="round"/>'+
+      shoe(84,170)+shoe(116,170);
+  }
+  function mChar(o,g1,g2,g3,skin,hair){
+    return '<g class="'+(o.anim||"m-bob")+'">'+(o.back||"")+mLegs(o.legs||"stand",g2,g3)+
+      mArm(-1,o.armL||"down",skin,g3)+mArm(1,o.armR||"down",skin,g3)+
+      '<rect x="70" y="94" width="60" height="54" rx="25" fill="'+g2+'"/>'+
+      '<ellipse cx="100" cy="127" rx="18" ry="14" fill="#ffffff" opacity=".85"/>'+
+      '<circle cx="100" cy="107" r="6" fill="'+g1+'"/>'+(o.front||"")+
+      mHead(o.face||"smile",o.hair||"bun",skin,hair,g2,g3)+'</g>';
+  }
+  function mascotSvg(kind,g1,g2,g3){
+    var look=MASCOT_LOOK[kind]||MASCOT_LOOK.wave, skin=look[0], hair=look[1], inner="";
+    var shadow='<ellipse cx="100" cy="181" rx="44" ry="8" fill="rgba(60,40,80,.14)"/>';
+    if(kind==="sleep"){
+      inner='<ellipse cx="100" cy="168" rx="76" ry="9" fill="rgba(60,40,80,.18)"/>'+
+        '<g class="m-float1"><path d="M168 22 a20 20 0 1 0 12 34 a16 16 0 1 1 -12 -34Z" fill="#ffd97a"/></g>'+
+        '<rect x="22" y="116" width="62" height="40" rx="18" fill="#ffffff"/><rect x="22" y="116" width="62" height="40" rx="18" fill="'+g1+'" opacity=".45"/>'+
+        '<g class="m-breathe"><rect x="66" y="110" width="112" height="50" rx="25" fill="'+g2+'"/>'+
+        '<path d="M92 110 v50M122 110 v50M152 110 v50" stroke="'+g1+'" stroke-width="7" opacity=".55"/>'+
+        '<circle cx="58" cy="106" r="31" fill="'+skin+'"/>'+
+        '<path d="M30 92 C34 66 58 56 76 68 C60 66 48 74 44 88Z" fill="'+hair+'"/>'+
+        '<path d="M34 84 C26 58 44 40 66 44 C50 50 44 64 48 78Z" fill="'+g3+'"/><circle cx="40" cy="48" r="8" fill="#ffffff"/>'+
+        '<path d="M40 106 Q47 112 54 106M64 106 Q71 112 78 106" stroke="#33303a" stroke-width="3.6" fill="none" stroke-linecap="round"/>'+
+        '<ellipse cx="42" cy="116" rx="6.5" ry="4" fill="#ff9eb5" opacity=".75"/>'+
+        '<path d="M54 120 Q59 124 64 120" stroke="#33303a" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+        '<path d="M84 128 q14 8 26 2" stroke="'+skin+'" stroke-width="11" fill="none" stroke-linecap="round"/></g>'+
+        '<text class="m-zzz" x="112" y="86" font-size="21" font-weight="900" fill="'+g3+'">Z</text>'+
+        '<text class="m-zzz z2" x="126" y="72" font-size="27" font-weight="900" fill="'+g2+'">Z</text>'+
+        '<text class="m-zzz z3" x="144" y="56" font-size="34" font-weight="900" fill="'+g1+'">Z</text>';
+    } else if(kind==="duo"){
+      var brief='<rect x="8" y="124" width="40" height="30" rx="7" fill="#8a5a33"/><path d="M20 124 v-7 a8 6 0 0 1 16 0 v7" stroke="#8a5a33" stroke-width="5" fill="none"/>'+
+        '<rect x="8" y="136" width="40" height="5" fill="#6f4525"/><rect x="24" y="134" width="9" height="9" rx="2" fill="#ffd97a"/>';
+      var tie='<path d="M100 96 l6 8 -6 22 -6 -22Z" fill="'+g3+'"/>';
+      inner=shadow+
+        '<g transform="translate(-4 54) scale(.6)">'+mChar({anim:"m-bob",face:"smile",hair:"short",front:tie+brief},g1,g2,g3,skin,"#3d2c29")+'</g>'+
+        '<g transform="translate(88 54) scale(.6)">'+mChar({anim:"m-bob-d",face:"cool",hair:"cap",armL:"open",armR:"open"}," #ffe3b3".trim(),"#ffb020","#e07b39","#ffd9b3","#2f2a33")+'</g>';
+    } else if(kind==="walk"||kind==="run"){
+      var run=kind==="run";
+      inner=shadow+
+        (run?'<path class="m-dash" d="M8 84 H38M4 106 H36M10 128 H38" stroke="'+g2+'" stroke-width="6" stroke-linecap="round"/>'
+            :'<ellipse class="m-step-print" cx="52" cy="184" rx="10" ry="4.5" fill="'+g2+'"/><ellipse class="m-step-print p2" cx="148" cy="184" rx="10" ry="4.5" fill="'+g2+'"/>')+
+        mChar({anim:run?"m-runbob":"m-bob",legs:run?"run":"walk",armL:run?"swingfast":"swing",armR:run?"swingfast":"swing",
+          face:run?"open":"smile",hair:run?"band":"buns"},g1,g2,g3,skin,hair);
+    } else if(kind==="jump"||kind==="crown"){
+      var confetti='<g fill="#f2789f"><rect class="m-confetti" x="22" y="34" width="9" height="14" rx="3"/></g>'+
+        '<g fill="#3cb98c"><circle class="m-confetti c2" cx="176" cy="48" r="6"/></g>'+
+        '<g fill="#ffb020"><path class="m-confetti c3" d="M168 96 l4 9 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1Z"/></g>'+
+        '<g fill="#7fb2f0"><rect class="m-confetti c2" x="26" y="104" width="12" height="8" rx="3"/></g>';
+      var medal='<path d="M90 96 L100 116 L110 96" stroke="'+g3+'" stroke-width="6" fill="none"/>'+
+        '<circle class="m-pulse" cx="100" cy="124" r="11" fill="#ffbe3c" stroke="#e08a00" stroke-width="2.5"/>';
+      var cape='<path d="M72 100 C44 116 40 152 54 176 C66 160 72 138 74 116Z" fill="'+g3+'"/>'+
+        '<path d="M128 100 C156 116 160 152 146 176 C134 160 128 138 126 116Z" fill="'+g3+'"/>';
+      inner=shadow+confetti+mChar({anim:"m-jump",legs:"jump",armL:"up",armR:"up",face:"happy",
+        hair:kind==="crown"?"crown":"buns",back:kind==="crown"?cape:"",front:kind==="jump"?medal:""},g1,g2,g3,skin,hair);
+    } else if(kind==="dumbbell"){
+      inner=shadow+'<path class="m-sweat" d="M146 34 q8 12 0 18 q-8 -6 0 -18Z" fill="#7fd4f5"/>'+
+        '<path class="m-sweat" style="animation-delay:.55s" d="M54 30 q8 12 0 18 q-8 -6 0 -18Z" fill="#7fd4f5"/>'+
+        mChar({anim:"m-squat",armL:"dumbbell",armR:"dumbbell",face:"effort",hair:"band"},g1,g2,g3,skin,hair);
+    } else if(kind==="stretch"){
+      var cal='<g class="m-float2"><rect x="8" y="92" width="46" height="54" rx="9" fill="#ffffff" stroke="'+g1+'" stroke-width="3"/>'+
+        '<path d="M8 106 h46" stroke="'+g2+'" stroke-width="12"/><circle cx="20" cy="92" r="4" fill="'+g3+'"/><circle cx="42" cy="92" r="4" fill="'+g3+'"/>'+
+        '<g fill="'+g2+'"><circle cx="19" cy="120" r="3.4"/><circle cx="31" cy="120" r="3.4"/><circle cx="43" cy="120" r="3.4"/>'+
+        '<circle cx="19" cy="133" r="3.4"/><circle cx="43" cy="133" r="3.4"/></g>'+
+        '<path d="M26 133 l4 4 7 -8" stroke="#f43f5e" stroke-width="3.6" fill="none" stroke-linecap="round"/></g>';
+      inner=shadow+cal+mChar({anim:"m-sway",armL:"point",armR:"up",face:"happy",hair:"band"},g1,g2,g3,skin,hair);
+    } else if(kind==="season"){
+      var props='<g class="m-spin-slow"><circle cx="30" cy="36" r="13" fill="#ffbe3c"/>'+
+        '<path d="M30 12 v-7M30 60 v7M6 36 H-1M54 36 h7M13 19 l-5 -5M47 19 l5 -5M13 53 l-5 5M47 53 l5 5" stroke="#ffbe3c" stroke-width="4.5" stroke-linecap="round"/></g>'+
+        '<path class="m-float1" d="M166 24 q20 4 16 24 q-20 -2 -16 -24Z" fill="#3cb98c"/><path class="m-float1" d="M168 26 q6 10 12 18" stroke="#2a8a66" stroke-width="3" fill="none"/>'+
+        '<g class="m-float2" stroke="#7fd4f5" stroke-width="4" stroke-linecap="round"><path d="M170 118 v26M158 125 l24 12M182 125 l-24 12"/></g>'+
+        '<g class="m-float2"><g fill="#ffb3c8"><circle cx="30" cy="122" r="8"/><circle cx="18" cy="134" r="8"/><circle cx="42" cy="134" r="8"/><circle cx="23" cy="146" r="8"/><circle cx="37" cy="146" r="8"/></g><circle cx="30" cy="134" r="7" fill="#ffbe3c"/></g>';
+      var scarf='<rect x="74" y="92" width="52" height="15" rx="7.5" fill="'+g3+'"/>'+
+        '<g class="m-flutter" style="transform-origin:118px 104px"><rect x="110" y="102" width="15" height="34" rx="7" fill="'+g3+'"/>'+
+        '<path d="M112 128 h11M112 134 h11" stroke="'+g1+'" stroke-width="3"/></g>';
+      inner=shadow+props+mChar({anim:"m-bob",armR:"wave",face:"open",hair:"buns",front:scarf},g1,g2,g3,skin,hair);
+    } else if(kind==="count"){
+      inner=shadow+
+        '<text class="m-float1" x="24" y="66" font-size="34" font-weight="900" fill="#f2789f">1</text>'+
+        '<text class="m-float2" x="152" y="52" font-size="38" font-weight="900" fill="#3cb98c">2</text>'+
+        '<text class="m-float1" x="160" y="122" font-size="32" font-weight="900" fill="#ffb020">3</text>'+
+        mChar({anim:"m-bob",armL:"point",armR:"point",face:"open",hair:"bun"},g1,g2,g3,skin,hair);
+    } else if(kind==="trophy"){
+      var trophy='<g class="m-float1"><path d="M74 14 h52 v18 a26 22 0 0 1 -52 0Z" fill="#ffbe3c" stroke="#e08a00" stroke-width="2.5"/>'+
+        '<path d="M74 20 q-18 2 -14 16 q3 11 18 10M126 20 q18 2 14 16 q-3 11 -18 10" stroke="#e08a00" stroke-width="5" fill="none"/>'+
+        '<path d="M100 52 v12M84 70 h32" stroke="#e08a00" stroke-width="7" stroke-linecap="round"/>'+
+        '<path d="M100 22 l3.4 7 7.6 1 -5.5 5.2 1.4 7.5 -6.9 -3.7 -6.9 3.7 1.4 -7.5 -5.5 -5.2 7.6 -1Z" fill="#fff3d6"/></g>';
+      inner=shadow+mChar({anim:"m-jump",legs:"jump",armL:"trophy",armR:"trophy",face:"happy",hair:"band",front:trophy},g1,g2,g3,skin,hair);
+    } else if(kind==="stamp"){
+      var badge='<g class="m-pulse"><circle cx="158" cy="66" r="24" fill="#14c38e"/><circle cx="158" cy="66" r="24" fill="none" stroke="#ffffff" stroke-width="4"/>'+
+        '<path d="M146 66 l9 9 17 -19" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>';
+      inner=shadow+badge+mChar({anim:"m-bob",armR:"point",face:"happy",hair:"buns"},g1,g2,g3,skin,hair);
+    } else if(kind==="chart"){
+      var bars='<g><rect x="140" y="138" width="15" height="38" rx="5" fill="'+g1+'"/>'+
+        '<rect x="159" y="118" width="15" height="58" rx="5" fill="'+g2+'"/>'+
+        '<rect x="178" y="94" width="15" height="82" rx="5" fill="#f43f5e"/>'+
+        '<path class="m-float1" d="M136 128 L164 104 L188 78" stroke="'+g3+'" stroke-width="4.5" fill="none" stroke-linecap="round"/>'+
+        '<path class="m-float1" d="M176 76 h13 v13" stroke="'+g3+'" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>';
+      inner=shadow+'<g transform="translate(-22 0)">'+
+        mChar({anim:"m-bob",legs:"step",armR:"point",face:"open",hair:"band"},g1,g2,g3,skin,hair)+'</g>'+bars;
+    } else if(kind==="hug"){
+      var flower='<g class="m-pulse"><g fill="#ffb3c8"><circle cx="100" cy="112" r="9"/><circle cx="86" cy="122" r="9"/><circle cx="114" cy="122" r="9"/><circle cx="91" cy="134" r="9"/><circle cx="109" cy="134" r="9"/></g><circle cx="100" cy="124" r="8" fill="#ffbe3c"/></g>';
+      inner=shadow+mChar({anim:"m-sway",armL:"open",armR:"open",face:"happy",hair:"buns",front:flower},g1,g2,g3,skin,hair);
+    } else if(kind==="sprout"){
+      var pot='<g><path d="M100 128 q0 -18 -14 -24M100 128 q2 -20 16 -26" stroke="#2a8a66" stroke-width="4.5" fill="none" stroke-linecap="round"/>'+
+        '<path class="m-float1" d="M86 104 q-16 -2 -18 -16 q15 0 18 16Z" fill="#3cb98c"/>'+
+        '<path class="m-float2" d="M116 102 q15 -5 20 -18 q-15 -2 -20 18Z" fill="#14c38e"/>'+
+        '<path d="M80 128 h40 l-5 30 a6 6 0 0 1 -6 5 h-18 a6 6 0 0 1 -6 -5Z" fill="#e07b39"/>'+
+        '<rect x="76" y="122" width="48" height="11" rx="5" fill="#c45f27"/></g>';
+      inner=shadow+mChar({anim:"m-sway",armL:"hold",armR:"hold",face:"happy",hair:"bun",front:pot},g1,g2,g3,skin,hair);
+    } else { /* wave 封面 */
+      inner=shadow+
+        '<path class="m-float1" d="M30 52 q3 -10 10 -6 q6 -8 12 0 q8 -2 8 8 q0 10 -15 18 q-15 -8 -15 -20Z" fill="'+g2+'" opacity=".85"/>'+
+        '<path class="m-float2" d="M158 128 l3 7 7 1 -5 5 1 7 -6 -3.4 -6 3.4 1 -7 -5 -5 7 -1Z" fill="#ffbe3c"/>'+
+        mChar({anim:"m-bob",armR:"wave",face:"open",hair:"bun"},g1,g2,g3,skin,hair);
+    }
+    return '<svg class="mascot-anim" viewBox="0 0 200 200" aria-hidden="true">'+inner+"</svg>";
+  }
+  function art(kind,g1,g2,g3,small){
+    var legacy={heart:"wave",ring:"walk",rings:"dumbbell",star:"jump",moon:"sleep"};
+    if(legacy[kind])kind=legacy[kind];
+    return '<div class="art'+(small==="sticker"?" sticker":small?" small":"")+'" aria-hidden="true">'+
+      mascotSvg(kind,g1,g2,g3)+'<span class="spark s1">✦</span><span class="spark s2">•</span></div>';
+  }
+  function themeMascotColors(){
+    var a=currentTheme.accent;
+    return [mix(a,"#ffffff",.5),a,mix(a,"#3a2a4a",.38)];
   }
   function slide(o){
     return '<section class="slide'+(o.dark?" dark":"")+(o.cls?" "+o.cls:"")+'" data-dark="'+(o.dark?1:0)+
@@ -1310,7 +1528,7 @@
     var pages=[], nextYear=s.year+1;
     /* 01 封面 */
     pages.push(slide({cls:"cover-slide",color:"var(--accent)",tint:"#ffe9f1",html:
-      art("heart","#ffc2d6","#f2789f","#e7548c")+
+      art("wave",themeMascotColors()[0],themeMascotColors()[1],themeMascotColors()[2])+
       '<div class="label">'+s.year+' · 身体年鉴</div>'+
       "<h2>这一年，<br>你把自己照顾得很好</h2>"+
       '<p class="cover-sub">'+(s.isDemo
@@ -1329,7 +1547,7 @@
         ? "比去年同期每天"+(s.avgSteps>=s.prev.avgSteps?"多走":"少走")+" "+fmt(Math.abs(s.avgSteps-s.prev.avgSteps))+" 步。"
         : (s.distKm>=42?"相当于跑了 "+trimNum(s.distKm/42.195)+" 个马拉松。":"");
       pages.push(slide({color:"#0b7fd4",tint:"#e6f4ff",html:
-        art("ring","#7ee0f5","#1e9bf0","#1668e8")+
+        art("walk","#7ee0f5","#1e9bf0","#1668e8")+
         '<div class="label">行走</div><h2>这一年，你走了</h2>'+
         '<div class="big">'+countSpan(s.steps)+"<small>步</small></div>"+
         quips([
@@ -1342,7 +1560,7 @@
     /* 03 高光时刻 */
     if (s.bestDay.steps>0){
       pages.push(slide({color:"#d97706",tint:"#fff4e0",html:
-        art("star","#ffd97a","#ffab2e","#f97316")+
+        art("jump","#ffd97a","#ffab2e","#f97316")+
         '<div class="label">高光时刻</div><h2>'+dateCN(s.bestDay.date)+"，走得最多</h2>"+
         '<div class="big">'+countSpan(s.bestDay.steps)+"<small>步</small></div>"+
         quips([
@@ -1357,7 +1575,7 @@
       var top=s.types.length?s.types[0].name:"";
       var lw=s.longestWorkout;
       pages.push(slide({color:"#0d9b76",tint:"#e4f7ef",html:
-        art("rings","#7fe8c8","#14c38e","#0a9d8f")+
+        art("dumbbell","#7fe8c8","#14c38e","#0a7d6f")+
         '<div class="label">训练</div><h2>这一年，你完成了</h2>'+
         '<div class="big">'+countSpan(s.workouts)+"<small>次训练</small></div>"+
         quips([
@@ -1372,7 +1590,7 @@
       var hh=Math.floor(s.sleepAvg), mm=Math.round((s.sleepAvg-hh)*60);
       if (mm===60){hh++;mm=0;}
       pages.push(slide({dark:true,color:"#a5a0f5",tint:"#2c2a55",html:
-        art("moon","#c4b5fd","#8b7ff0","#6d5df0")+
+        art("sleep","#c4b5fd","#8b7ff0","#5546c8")+
         '<div class="label">睡眠</div><h2>平均每晚睡了</h2>'+
         '<div class="big">'+hh+'<small class="unit2">小时</small> '+mm+'<small class="unit2">分</small></div>'+
         quips([
@@ -1388,7 +1606,7 @@
     if (s.steps>0&&(s.weekdayAvg>0||s.weekendAvg>0)){
       var weekendWin=s.weekendAvg>=s.weekdayAvg;
       pages.push(slide({color:"#0b7fd4",tint:"#e6f4ff",html:
-        art("ring","#7ee0f5","#1e9bf0","#1668e8")+
+        art("duo","#7ee0f5","#1e9bf0","#1668e8")+
         '<div class="label">步数性格</div><h2>工作日和周末，<br>哪边更能走？</h2>'+
         '<div class="big">'+countSpan(Math.max(s.weekdayAvg,s.weekendAvg))+"<small>步</small></div>"+
         quips([
@@ -1402,7 +1620,7 @@
     if (s.workouts>0){
       var bestMo=s.bestMonth;
       pages.push(slide({color:"#0d9b76",tint:"#e4f7ef",html:
-        art("rings","#7fe8c8","#14c38e","#0a9d8f")+
+        art("stretch","#7fe8c8","#14c38e","#0a7d6f")+
         '<div class="label">训练日历</div><h2>你最爱在星期几训练？</h2>'+
         '<div class="big">'+WEEK[s.favWeekday]+"</div>"+
         quips([
@@ -1415,6 +1633,7 @@
     /* 08 运动日历点阵 */
     if (s.workouts>0){
       pages.push(slide({color:"#0d9b76",tint:"#e4f7ef",html:
+        art("stamp","#7fe8c8","#14c38e","#0a7d6f","sticker")+
         '<div class="label">运动日历</div><h2>这一年，你动了多少天？</h2>'+
         '<div class="cal-stats">'+
           '<div><div class="n">'+s.activeDays+"<small>天</small></div><div class=\"l\">运动天数</div></div>"+
@@ -1434,6 +1653,7 @@
           '%;background:'+BAR[i%BAR.length]+'"></span></span><span class="cnt">'+t.count+" 次</span></div>";
       }).join("");
       pages.push(slide({color:"var(--accent)",tint:"#ffe9f1",html:
+        art("trophy","#ffd3e2","#f2789f","#c74b78",true)+
         '<div class="label">本命项目</div><h2>最常练的是「'+esc(s.types[0].name)+"」</h2>"+
         '<div class="rank">'+rank+"</div>"+
         (tags.length?'<div class="tags">'+tags.map(function(t){return '<span class="tag">'+esc(t)+"</span>";}).join("")+"</div>":"")+
@@ -1446,7 +1666,7 @@
       var topS=0; s.seasonAvg.forEach(function(v,i){if(v>s.seasonAvg[topS])topS=i;});
       var lowS=0; s.seasonAvg.forEach(function(v,i){if(v>0&&(s.seasonAvg[lowS]===0||v<s.seasonAvg[lowS]))lowS=i;});
       pages.push(slide({color:"#d97706",tint:"#fff4e0",html:
-        art("star","#ffd97a","#ffab2e","#f97316")+
+        art("season","#ffd97a","#ffab2e","#d95f16")+
         '<div class="label">四季脚步</div><h2>'+seasonNames[topS]+"，你走得最多</h2>"+
         '<div class="big">'+countSpan(s.seasonAvg[topS])+"<small>步</small></div>"+
         quips([
@@ -1462,6 +1682,7 @@
       var vals=s.monthAvgSteps, bM=0, wM=0;
       vals.forEach(function(v,i){if(v>vals[bM])bM=i; if(v>0&&(vals[wM]===0||v<vals[wM]))wM=i;});
       pages.push(slide({color:"#635bdb",tint:"#eceaff",html:
+        art("chart","#c4b5fd","#8b7ff0","#5546c8",true)+
         '<div class="label">每月节奏</div>'+
         "<h2>"+(bM+1)+" 月巅峰，"+(wM+1)+" 月低谷，<br>曲线比心电图还刺激</h2>"+
         monthlyChartHtml(s)
@@ -1469,7 +1690,7 @@
     }
     /* 12 数字墙 */
     pages.push(slide({color:"#635bdb",tint:"#eceaff",html:
-      art("star","#ffd97a","#ffab2e","#8b7ff0",true)+
+      art("count","#ffd97a","#ffab2e","#8b7ff0",true)+
       '<div class="label">数字墙</div><h2>这一年，浓缩成几个数字</h2>'+
       '<div class="wall">'+
         '<div class="cell"><div class="n">'+fmt(s.steps)+"<small> 步</small></div><div class=\"l\">累计步数</div></div>"+
@@ -1481,37 +1702,35 @@
     }));
     /* 13 年度称号 */
     pages.push(slide({color:"var(--accent)",tint:"#ffe9f1",html:
-      art("heart","#ffc2d6","#f2789f","#e7548c")+
+      art("crown",themeMascotColors()[0],themeMascotColors()[1],themeMascotColors()[2])+
       '<div class="label">年度称号</div><h2>手机悄悄给你颁的是</h2>'+
       '<div class="big" style="font-size:clamp(44px,12vw,68px)">「'+esc(title.name)+"」</div>"+
       quips([title.reason])
     }));
     /* 14 年度总结 */
     pages.push(slide({color:"var(--accent)",tint:"#fff0f5",html:
+      art("hug",themeMascotColors()[0],themeMascotColors()[1],themeMascotColors()[2],true)+
       '<div class="label">年度总结</div><h2>写给你的话</h2>'+
       '<div class="text-card">'+summaryLines(s).map(function(l){return "<p>"+l+"</p>";}).join("")+"</div>"
     }));
     /* 15 下一年建议 */
     pages.push(slide({color:"#0d9b76",tint:"#e4f7ef",html:
+      art("sprout","#b8ecd9","#3cb98c","#1f7d5c","sticker")+
       '<div class="label">'+nextYear+' 年 · 慢慢来</div><h2>给你的小建议</h2>'+
       '<div class="text-card"><ul class="wishes">'+wishList(s).map(function(w){
-        return '<li><span class="h" aria-hidden="true">♥</span><span>'+w+"</span></li>";
+        return '<li><span class="h" aria-hidden="true">✦</span><span>'+w+"</span></li>";
       }).join("")+"</ul></div>"+
       quips(["这些都不是任务，是愿望。做到几条都很好。"])
     }));
     /* 16 可爱互动结尾 */
     pages.push(slide({color:"var(--accent)",tint:"#ffe9f1",html:
       '<div class="label">最后 · 仪式感</div><h2>'+s.year+" 年，辛苦啦</h2>"+
-      '<div style="margin-top:22px"><div class="buddy-wrap" id="buddyWrap">'+
-        '<button type="button" class="buddy buddy-idle" id="buddy" aria-label="点一点小爱心，听一句鼓励的话">'+
-        '<svg viewBox="0 0 120 120" aria-hidden="true">'+
-          '<path class="body-shape" d="M60 104 C28 80 14 60 14 40 C14 22 27 11 42 11 C51 11 58 16 60 22 C62 16 69 11 78 11 C93 11 106 22 106 40 C106 60 92 80 60 104 Z"/>'+
-          '<circle class="cheek" cx="36" cy="52" r="7"/><circle class="cheek" cx="84" cy="52" r="7"/>'+
-          '<circle cx="46" cy="44" r="4" fill="#fff"/><circle cx="74" cy="44" r="4" fill="#fff"/>'+
-          '<path d="M52 56 Q60 63 68 56" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
-        "</svg></button></div></div>"+
+      '<div style="margin-top:14px"><div class="buddy-wrap" id="buddyWrap">'+
+        '<button type="button" class="buddy" id="buddy" aria-label="点一点运动小人，听一句鼓励的话">'+
+        mascotSvg("jump",themeMascotColors()[0],themeMascotColors()[1],themeMascotColors()[2])+
+        "</button></div></div>"+
       '<div><span class="bubble" id="buddyBubble">这一年你辛苦啦，<b>你真的很棒</b>。</span></div>'+
-      '<p class="tap-hint">点一点小爱心，它有话跟你说</p>'+
+      '<p class="tap-hint">点一点运动小人，它有话跟你说</p>'+
       '<div class="end-actions">'+
         '<button type="button" class="btn" data-save>保存报告图片</button>'+
         '<button type="button" class="btn ghost" data-open-import>'+(s.isDemo?"导入我的健康数据":"换一份数据重新生成")+"</button>"+
@@ -1523,6 +1742,9 @@
   /* ---------- 黑金高级渲染：深色卡片三页 ---------- */
   function bgSlide(html){
     return '<section class="slide blackgold" data-dark="1" style="--c:#d8b26a"><div class="inner">'+html+"</div></section>";
+  }
+  function bgMascot(kind){
+    return '<div class="bg-mascot" aria-hidden="true">'+mascotSvg(kind,"#f2d492","#d8b26a","#4a3d22")+"</div>";
   }
   function bgCard(label,value,note){
     return '<div class="bg-card"><div class="l">'+label+'</div><div class="v">'+value+'</div><div class="n">'+note+"</div></div>";
@@ -1544,9 +1766,10 @@
         "每一次动起来，都是你为自己留的时间。";
     }
     pages.push(bgSlide(
-      '<div class="bg-label">'+s.year+' BODY ANNUAL · 身体年鉴</div>'+
+      '<div class="bg-head"><div><div class="bg-label">'+s.year+' BODY ANNUAL · 身体年鉴</div>'+
       '<div class="bg-title">'+s.year+"，身体都记得</div>"+
-      '<div class="bg-sub">'+(s.isDemo?"示例预览 · 导入后换成你的真实数据":"全年完整版 · 数据来自苹果健康")+"</div>"+
+      '<div class="bg-sub">'+(s.isDemo?"示例预览 · 导入后换成你的真实数据":"全年完整版 · 数据来自苹果健康")+"</div></div>"+
+      bgMascot("wave")+"</div>"+
       '<div class="bg-rule"></div>'+
       '<div class="bg-grid">'+
         bgCard("训练总次数",fmt(s.workouts)+' <small>次</small>',
@@ -1594,9 +1817,9 @@
     }).join("");
     var months=s.monthWorkouts.map(function(c,i){return "<span>"+(i+1)+"</span>";}).join("");
     pages.push(bgSlide(
-      '<div class="bg-label">TRAINING · 训练</div>'+
+      '<div class="bg-head"><div><div class="bg-label">TRAINING · 训练</div>'+
       '<div class="bg-title">'+trainTitle+"</div>"+
-      '<div class="bg-sub">'+trainSub+"</div>"+
+      '<div class="bg-sub">'+trainSub+"</div></div>"+bgMascot("dumbbell")+"</div>"+
       '<div class="bg-rule"></div>'+typeRows+
       '<div class="bg-chart-title">每月训练次数</div>'+
       '<div class="bg-bars" id="bgBars">'+bars+"</div>"+
@@ -1608,9 +1831,10 @@
     ));
     /* 03 睡眠与心脏 + 年度总结 + 小目标 */
     pages.push(bgSlide(
-      '<div class="bg-label">SLEEP &amp; HEART · 睡眠与心脏</div>'+
+      '<div class="bg-head"><div><div class="bg-label">SLEEP &amp; HEART · 睡眠与心脏</div>'+
       '<div class="bg-title">'+(s.sleepAvg>0&&s.sleepAvg<7?"练得勤，也要睡够":"睡得好，也是一种自律")+"</div>"+
-      '<div class="bg-sub">'+(s.sleepNights>0?s.sleepNights+" 个有记录的夜晚":"睡眠记录还不多")+"</div>"+
+      '<div class="bg-sub">'+(s.sleepNights>0?s.sleepNights+" 个有记录的夜晚":"睡眠记录还不多")+"</div></div>"+
+      bgMascot("sleep")+"</div>"+
       '<div class="bg-rule"></div>'+
       '<div class="bg-grid">'+
         bgCard("平均睡眠",(s.sleepNights>0?s.sleepAvg.toFixed(1):"—")+' <small>小时</small>',
@@ -1624,7 +1848,8 @@
         summaryLines(s).map(function(l){return "<p>"+l+"</p>";}).join("")+"</div>"+
       '<div class="bg-goal"><div class="l">'+nextYear+' 小目标</div><div class="v">'+goalLine(s)+"</div></div>"+
       '<div class="bg-foot-actions">'+
-        '<button type="button" class="bg-heart" id="bgHeart" aria-label="点一点，听一句鼓励的话">♥</button>'+
+        '<button type="button" class="bg-heart" id="bgHeart" aria-label="点一点运动小人，听一句鼓励的话">'+
+          mascotSvg("jump","#f2d492","#d8b26a","#4a3d22")+"</button>"+
         '<button type="button" class="bg-btn gold" data-save>保存报告图片</button>'+
         '<button type="button" class="bg-btn" data-open-import>'+(s.isDemo?"导入我的数据":"换一份数据")+"</button>"+
       "</div>"+
@@ -1685,13 +1910,13 @@
       buddy.classList.remove("bounce"); void buddy.offsetWidth; buddy.classList.add("bounce");
       for(var i=0;i<10;i++){
         var h=document.createElement("span");
-        h.className="burst-heart"; h.textContent="♥";
+        h.className="burst-heart"; h.textContent=["♥","★","✦","●","✿"][i%5];
         var ang=(i/10)*Math.PI*2+Math.random()*0.5, dist=62+Math.random()*46;
         h.style.setProperty("--dx",Math.cos(ang)*dist+"px");
         h.style.setProperty("--dy",Math.sin(ang)*dist-34+"px");
         h.style.setProperty("--rot",(Math.random()*70-35)+"deg");
         h.style.fontSize=(14+Math.random()*13)+"px";
-        if(i%3===0)h.style.color="var(--accent2)";
+        h.style.color=["var(--accent)","#ffb020","#3cb98c","#7fb2f0","var(--accent2)"][i%5];
         wrap.appendChild(h);
         (function(el){setTimeout(function(){el.remove();},1150);})(h);
       }
@@ -1756,6 +1981,7 @@
     if(idx===pageIndex&&!force)return;
     pageIndex=idx;
     var slides=deck.children;
+    for(var ai=0;ai<slides.length;ai++)slides[ai].classList.toggle("active",ai===idx);
     var cur=slides[idx];
     document.getElementById("pageNum").innerHTML="<b>"+pad2(idx+1)+"</b> / "+pad2(pageCount);
     var fill=document.getElementById("progressFill");
@@ -1767,7 +1993,7 @@
       countUp(cur);
     }
     document.getElementById("nextBtn").disabled=idx>=pageCount-1;
-    document.getElementById("nextBtn").textContent=idx>=pageCount-1?"♥":"⌄";
+    document.getElementById("nextBtn").textContent=idx>=pageCount-1?"★":"⌄";
   }
   var scrollRaf=null;
   deck.addEventListener("scroll",function(){
@@ -1910,12 +2136,31 @@
       ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
       ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
     }
-    function heart(cx,cy,size,color,alpha){
+    function sparkle(cx,cy,size,color,alpha){
       ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();
-      ctx.moveTo(cx,cy+size*0.85);
-      ctx.bezierCurveTo(cx-size*1.15,cy+size*0.1,cx-size*0.72,cy-size*0.85,cx,cy-size*0.28);
-      ctx.bezierCurveTo(cx+size*0.72,cy-size*0.85,cx+size*1.15,cy+size*0.1,cx,cy+size*0.85);
-      ctx.fill();ctx.restore();
+      ctx.moveTo(cx,cy-size);ctx.quadraticCurveTo(cx,cy,cx+size,cy);
+      ctx.quadraticCurveTo(cx,cy,cx,cy+size);ctx.quadraticCurveTo(cx,cy,cx-size,cy);
+      ctx.quadraticCurveTo(cx,cy,cx,cy-size);ctx.fill();ctx.restore();
+    }
+    function mascotFace(cx,cy,r,accent){
+      ctx.save();
+      ctx.fillStyle="#6b4226";ctx.beginPath();ctx.arc(cx,cy-r*1.08,r*.36,0,7);ctx.fill();
+      ctx.fillStyle=accent;ctx.beginPath();ctx.arc(cx,cy-r*1.08,r*.15,0,7);ctx.fill();
+      ctx.fillStyle="#ffe0bd";ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+      ctx.fillStyle="#6b4226";ctx.beginPath();
+      ctx.moveTo(cx-r,cy-r*.05);ctx.quadraticCurveTo(cx-r*.95,cy-r*1.05,cx,cy-r*1.02);
+      ctx.quadraticCurveTo(cx+r*.95,cy-r*1.05,cx+r,cy-r*.05);
+      ctx.quadraticCurveTo(cx+r*.55,cy-r*.52,cx,cy-r*.5);
+      ctx.quadraticCurveTo(cx-r*.55,cy-r*.52,cx-r,cy-r*.05);ctx.fill();
+      ctx.fillStyle="#33303a";
+      ctx.beginPath();ctx.arc(cx-r*.38,cy+r*.08,r*.12,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(cx+r*.38,cy+r*.08,r*.12,0,7);ctx.fill();
+      ctx.fillStyle="rgba(255,158,181,.75)";
+      ctx.beginPath();ctx.ellipse(cx-r*.66,cy+r*.38,r*.2,r*.12,0,0,7);ctx.fill();
+      ctx.beginPath();ctx.ellipse(cx+r*.66,cy+r*.38,r*.2,r*.12,0,0,7);ctx.fill();
+      ctx.strokeStyle="#33303a";ctx.lineWidth=r*.09;ctx.lineCap="round";
+      ctx.beginPath();ctx.arc(cx,cy+r*.3,r*.26,.25,Math.PI-.25);ctx.stroke();
+      ctx.restore();
     }
     var bg=dark?"#0c0d10":mix(currentTheme.accent,"#ffffff",.93);
     var card=dark?"#171a20":"#ffffff";
@@ -1925,7 +2170,7 @@
     var soft=dark?"#171a20":currentTheme.soft;
     ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
     if(!dark){ctx.fillStyle=card;rr(48,48,W-96,H-96,52);ctx.fill();}
-    heart(150,150,30,accent,.9);heart(W-140,185,22,accent,.7);heart(W-105,120,14,accent,.9);
+    sparkle(150,150,26,accent,.9);sparkle(W-140,185,19,accent,.7);sparkle(W-105,120,12,accent,.9);
     ctx.textAlign="center";
     ctx.fillStyle=accent;ctx.font="800 36px "+FONT;
     ctx.fillText(s.year+" 年 · 身体年鉴"+(s.isDemo?" · 示例":""),W/2,150);
@@ -1977,7 +2222,7 @@
     }
     ctx.fillStyle=ink;ctx.font="700 33px "+FONT;
     ctx.fillText("这一年你辛苦啦，你真的很棒。",W/2,tagY);
-    heart(W/2,tagY+44,17,accent,1);
+    mascotFace(W/2,tagY+52,34,accent);sparkle(W/2-72,tagY+44,13,accent,.85);sparkle(W/2+72,tagY+44,13,accent,.85);
     ctx.fillStyle=muted;ctx.font="500 25px "+FONT;
     ctx.fillText("数据来自苹果健康 · 本地生成，未上传",W/2,H-92);
     cv.toBlob(function(blob){
@@ -1991,6 +2236,8 @@
 
   /* ---------- 启动：粉粉嫩嫩示例年鉴 ---------- */
   applyTheme(THEMES[0]);
+  document.getElementById("dropIcon").innerHTML=
+    mascotSvg("run","#ffc2d6","#f2789f","#8a4b6b");
   render(demoSummary());
 })();
 </script>
